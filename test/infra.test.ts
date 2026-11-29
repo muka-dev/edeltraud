@@ -161,7 +161,7 @@ test('LiveTls reports ALPN, cipher and handshake times', async (t) => {
     const live = new LiveTls({ lookup: (_h, o, cb) => ((o as any).all ? (cb as any)(null, [{ address: '127.0.0.1', family: 4 }]) : (cb as any)(null, '127.0.0.1', 4)) });
     const info = await live.inspect('localhost', { port, legacyProtocols: false });
     assert.equal(info.alpn, 'h2');
-    assert.match(info.cipher ?? '', /^TLS_|AES|CHACHA/);
+    assert.match(info.cipher ?? '', /^(?:TLS_.*|.*(?:AES|CHACHA).*)$/);
     assert.ok((info.connectMs ?? -1) >= 0 && (info.handshakeMs ?? -1) >= 0);
   } finally {
     server.close();
