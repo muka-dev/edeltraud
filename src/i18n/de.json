@@ -117,14 +117,31 @@
     "jobs.failure.title": "Die Prüfung von {host} ließ sich nicht automatisch abschließen",
     "jobs.failure.body": "Das passiert gelegentlich. Markus Kosmal schaut sich den Fall persönlich an, in der Regel innerhalb eines Werktags. Eine weitere Aktion ist nicht nötig.",
     "report.fix.title": "Beheben lassen: Fix-Paket",
-    "report.fix.text": "Bis zu 5 kritische oder hohe Befunde aus diesem Bericht werden in bis zu 4 Stunden behoben, als Pull Request im Repository, mit anschließender Nachprüfung. 390 € netto, 2 Plätze pro Monat.",
+    "report.fix.text": "Bis zu 5 kritische oder hohe Befunde aus diesem Bericht werden in bis zu 4 Stunden behoben, als Pull Request im Repository, mit anschließender Nachprüfung. 390 €, 2 Plätze pro Monat.",
     "report.fix.cta": "Fix-Paket anfragen",
+    "report.credit.title": "Anrechnung auf den Produktionscheck",
+    "report.credit.text": "Der Preis dieses Berichts ({amount} €) wird bis {date} voll auf den menschlichen Produktionscheck angerechnet. Dafür den Code bei der Anfrage angeben.",
+    "report.credit.cta": "Produktionscheck mit Anrechnung anfragen",
+    "report.poweredBy": "Geprüft mit EDEL.TRAUD.AI",
+    "report.recheck.title": "Nachprüfung",
+    "report.recheck.summary": "Verglichen mit dem Bericht vom {date}: {fixed} behoben, {open} noch offen, {added} neu.",
+    "report.recheck.fixed": "Behoben:",
+    "report.recheck.added": "Neu hinzugekommen:",
+    "report.recheck.incomplete": "Diese Prüfung war nicht vollständig. Was fehlt, gilt deshalb nicht als behoben.",
+    "jobs.recheck.subject": "Nachprüfung für {host}",
+    "jobs.recheck.title": "Nachprüfung für {host}",
+    "jobs.recheck.link": "Kostenlose Nachprüfung nach dem Beheben starten",
+    "jobs.recheck.terms": "Einmal je Bericht, innerhalb von 30 Tagen. Das Ergebnis zeigt, was behoben, noch offen oder neu ist.",
     "jobs.watchOwnership.subject": "WatchDog für {host}: Nachweis für die monatliche Tiefenprüfung",
     "jobs.watchOwnership.title": "WatchDog für {host} läuft – optional mit monatlicher Tiefenprüfung",
     "jobs.watchOwnership.why": "Der WatchDog prüft ab sofort jede Woche passiv, also so, wie ein Besucher die App sieht. Einmal im Monat kann er zusätzlich aktiv prüfen (z. B. Datenbank-Regeln und Login-Bremse). Das ist nur bei Apps zulässig, die dem Auftraggeber gehören; dafür genügt ein DNS-Eintrag.",
     "jobs.watchOwnership.dns": "DNS-TXT-Eintrag",
     "jobs.watchOwnership.linkLabel": "Nachweis prüfen",
-    "jobs.watchOwnership.keep": "Der Eintrag bleibt bestehen, solange der WatchDog läuft: Vor jeder monatlichen Tiefenprüfung wird er still erneut geprüft. Ohne Eintrag bleibt es bei der wöchentlichen passiven Prüfung."
+    "jobs.watchOwnership.keep": "Der Eintrag bleibt bestehen, solange der WatchDog läuft: Vor jeder monatlichen Tiefenprüfung wird er still erneut geprüft. Ohne Eintrag bleibt es bei der wöchentlichen passiven Prüfung.",
+    "report.aicost.title": "Was kostet ein Bot? KI-Kostencheck",
+    "report.aicost.text": "Mindestens eine KI-Funktion ist ohne Anmeldung erreichbar. Ob ein Rate-Limit und ein Längenlimit greifen, prüft der KI-Kostencheck mit bis zu 5 echten Mini-Anfragen je Funktion, zusammen mit der Tiefenprüfung, für 49 €. Ohne Bremse können schon 1.000 Anfragen eines Skripts je nach Modell zweistellige Beträge kosten, ohne Längenlimit ein Vielfaches.",
+    "report.aicost.cta": "Tiefenprüfung mit KI-Kostencheck",
+    "plan.deep-ai": "Tiefenprüfung mit KI-Kostencheck"
   },
   "findings": {
     "secrets.server-key": {
@@ -226,6 +243,31 @@
       "title": "Browser ruft {provider} direkt auf",
       "explain": "Die App spricht {provider} aus dem Browser an. Dafür muss entweder ein Schlüssel im Client stehen, oder der Zugang ist so offen, dass jede Person Kosten auf Rechnung der App erzeugen kann.",
       "fix": "Aufrufe über eine eigene Server-Funktion leiten, die Anmeldung prüft und Anfragen pro Nutzer begrenzt."
+    },
+    "privacy.forms": {
+      "title": "{count} Formular(e) erfassen Personendaten",
+      "explain": "Auf den geprüften Seiten fragen Formulare persönliche Angaben ab: {fields}. Für jede Angabe braucht es einen Zweck, eine Rechtsgrundlage und einen Eintrag in der Datenschutzerklärung. Das ist ein Hinweis, keine rechtliche Bewertung.",
+      "fix": "1. Nur abfragen, was wirklich gebraucht wird. 2. Zweck und Empfänger in der Datenschutzerklärung nennen. 3. Speicherdauer festlegen."
+    },
+    "privacy.forms-http": {
+      "title": "Formular sendet Daten unverschlüsselt",
+      "explain": "Ein Formular mit persönlichen Angaben oder Passwort sendet an eine http-Adresse ({target}). Die Eingaben können unterwegs mitgelesen werden.",
+      "fix": "Das Ziel des Formulars auf https umstellen und http-Anfragen auf https umleiten."
+    },
+    "privacy.forms-external": {
+      "title": "Formular sendet Daten an fremde Server",
+      "explain": "Ein Formular mit persönlichen Angaben oder Passwort sendet direkt an: {list}. Die Daten gehen damit an diese Anbieter. Das ist ein Hinweis, keine rechtliche Bewertung.",
+      "fix": "1. Prüfen, ob der Anbieter nötig ist. 2. Vertrag zur Auftragsverarbeitung abschließen. 3. Anbieter in der Datenschutzerklärung nennen."
+    },
+    "privacy.llm-data-flow": {
+      "title": "Eingaben könnten an KI-Anbieter außerhalb der EU gehen",
+      "explain": "Die App hat Formulare mit persönlichen Angaben und ruft im Browser direkt {list} auf. Persönliche Daten können so an diesen Anbieter außerhalb von EU/EWR/Schweiz gelangen. Ob das tatsächlich passiert, lässt sich von außen nicht sicher sagen. Das ist ein Hinweis, keine rechtliche Bewertung.",
+      "fix": "1. Prüfen, welche Eingaben an den KI-Anbieter gehen, und persönliche Daten vorher entfernen. 2. Vertrag zur Auftragsverarbeitung und Grundlage für die Drittlandübermittlung klären. 3. In der Datenschutzerklärung beschreiben. 4. Wo möglich eine EU-Region oder einen EU-Anbieter nutzen."
+    },
+    "ai.prompt-injection-surface": {
+      "title": "KI-Antworten werden möglicherweise ungefiltert als HTML angezeigt",
+      "explain": "Im ausgelieferten Code wird an {count} Stelle(n) Text, der nach einer KI-Antwort aussieht, direkt als HTML in die Seite gesetzt (z. B. dangerouslySetInnerHTML oder innerHTML), ohne erkennbare Bereinigung. Gelangt manipulierter Text in die KI (Prompt-Injection), kann er so als Markup oder Skript im Browser der Nutzer laufen. Ob das tatsächlich passiert, lässt sich von außen nicht sicher sagen.",
+      "fix": "KI-Antworten als Text anzeigen oder vor dem Einsetzen mit einer Bibliothek wie DOMPurify bereinigen; Markdown nur mit einem Renderer anzeigen, der HTML standardmäßig entfernt."
     },
     "ai.browser-flag": {
       "title": "LLM-SDK ausdrücklich im Browser freigeschaltet",
@@ -716,6 +758,16 @@
       "title": "Seite reagiert verzögert (TBT {value})",
       "explain": "Lange Skriptaufgaben blockieren den Browser insgesamt {value} (gut: bis {limit}). Klicks und Eingaben reagieren in dieser Zeit verzögert. Gemessen wurde ein einzelner Ladevorgang im Labor (Desktop); echte Werte von Besucherinnen und Besuchern können abweichen.",
       "fix": "1. Große Skripte aufteilen und später laden. 2. Aufwändige Arbeit beim Start vermeiden oder in Web Worker verlagern. 3. Drittanbieter-Skripte prüfen und reduzieren."
+    },
+    "ai.cost-no-rate-limit": {
+      "title": "KI-Funktion {name} ohne Kostenbremse",
+      "explain": "{count} Anfragen kurz hintereinander an die KI-Funktion {name} wurden alle beantwortet, ohne Anmeldung und ohne Begrenzung (kein 429). Jede Anfrage löst einen bezahlten Aufruf des Sprachmodells aus. Ein Skript kann so in kurzer Zeit hohe Rechnungen beim KI-Anbieter erzeugen. Geprüft mit echten, minimalen Anfragen nach Einwilligung.",
+      "fix": "1. Anmeldung in der Funktion erzwingen (JWT prüfen, sonst 401). 2. Anfragen pro Person und pro IP begrenzen, z. B. 20 pro Minute, und mit 429 antworten. 3. Beim KI-Anbieter ein monatliches Ausgabenlimit und eine Warnung setzen."
+    },
+    "ai.cost-no-input-limit": {
+      "title": "KI-Funktion {name} begrenzt die Eingabelänge nicht",
+      "explain": "Eine Anfrage mit {chars} Zeichen an {name} wurde angenommen. Ohne Längenlimit bezahlt die App auch sehr lange Eingaben, und jede einzelne Anfrage kann ein Vielfaches kosten.",
+      "fix": "1. Eingaben serverseitig auf eine sinnvolle Länge begrenzen (z. B. 2.000 Zeichen) und sonst mit 413 oder 400 antworten. 2. max_tokens für die Antwort setzen. 3. Den Verlauf (messages) nicht unbegrenzt mitsenden."
     }
   }
 }

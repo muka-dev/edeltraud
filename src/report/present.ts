@@ -1,6 +1,7 @@
 import { findingText, ui } from '../i18n/index.ts';
 import { SEVERITIES, type Finding, type Lang, type Plan, type ScanResult, type Severity } from '../core/types.ts';
 import { countBySeverity } from '../core/verdict.ts';
+import type { Infra } from '../modules/collect/infra.ts';
 
 export interface PresentedFinding {
   id: string;
@@ -31,6 +32,8 @@ export interface Presented {
   always: string;
   disclaimer: string;
   stack: string[];
+  /** Where and how the app is served: address, DNS, timings, server, protocols. Absent if not collected. */
+  infra?: Infra;
   durationMs: number;
   /** ISO time the scan started. */
   startedAt: string;
@@ -86,6 +89,8 @@ export function present(result: ScanResult, plan: Plan, lang: Lang): Presented {
     startedAt: result.startedAt,
     complete: result.complete,
   };
+  const infra = result.facts['infra'] as Infra | undefined;
+  if (infra && typeof infra === 'object') out.infra = infra;
   if (lockedList.length) out.lockedText = ui(lang, 'locked', { list: lockedList.join(', ') });
   return out;
 }

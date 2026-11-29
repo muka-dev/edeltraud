@@ -61,6 +61,9 @@ modules:
   - firebase.storage-open
   - paths.sensitive
   - ai.client-llm-call
+  - ai.prompt-injection-surface
+  - privacy.forms
+  - privacy.llm-data-flow
 presentation:
   showFindings: all
   fixPrompts: true

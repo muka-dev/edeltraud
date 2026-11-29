@@ -1,10 +1,11 @@
 import { lookup as dnsLookup } from 'node:dns';
 import { promisify } from 'node:util';
+import net from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
 import zlib from 'node:zlib';
 import type { LookupFunction } from 'node:net';
-import type { Http, HttpRequest, HttpResponse } from '../core/types.ts';
+import type { Http, HttpRequest, HttpResponse, NetInfo } from '../core/types.ts';
 import { assertAllowedUrl, BlockedTargetError, isBlockedIp } from './ssrf.ts';
 
 export const USER_AGENT = 'EDEL.TRAUD.AI/0.1 (+https://m-ko.de/scan; passive check)';
@@ -41,11 +42,13 @@ export class LiveHttp implements Http {
       const u = assertAllowedUrl(url);
       // Pre-check resolution as well: with an HTTP proxy the lookup hook is not used.
       const host = u.hostname.replace(/^\[|\]$/g, '');
+      const tDns = performance.now();
       const addrs = await lookupAll(host, { all: true }).catch(() => []);
+      const dnsMs = net.isIP(host) ? null : Math.round(performance.now() - tDns);
       if ((addrs as { address: string }[]).some((a) => isBlockedIp(a.address))) {
         throw new BlockedTargetError(`${host} resolves to a blocked address`);
       }
-      const res = await this.once(u, req);
+      const res = await this.once(u, req, dnsMs);
       const loc = res.headers['location'];
       if (req.followRedirects !== false && res.status >= 300 && res.status < 400 && loc) {
         redirects.push(url);
@@ -57,11 +60,17 @@ export class LiveHttp implements Http {
     throw new Error('too many redirects');
   }
 
-  private once(u: URL, req: HttpRequest): Promise<Omit<HttpResponse, 'url' | 'finalUrl' | 'redirects'>> {
+  private once(u: URL, req: HttpRequest, dnsMs: number | null): Promise<Omit<HttpResponse, 'url' | 'finalUrl' | 'redirects'> & { net: NetInfo }> {
     const maxBytes = req.maxBytes ?? this.opts.maxBytes ?? 5 * 1024 * 1024;
     const timeout = this.opts.timeoutMs ?? 10_000;
     const lib = u.protocol === 'https:' ? https : http;
     return new Promise((resolve, reject) => {
+      const t0 = performance.now();
+      const lap = () => Math.round(performance.now() - t0);
+      let tLookup: number | null = null;
+      let tConnect: number | null = null;
+      let tSecure: number | null = null;
+      let reused = false;
       const r = lib.request(
         u,
         {
@@ -76,6 +85,10 @@ export class LiveHttp implements Http {
           timeout,
         },
         (res) => {
+          const tHeaders = lap();
+          const remote = { ip: res.socket?.remoteAddress ?? null, port: res.socket?.remotePort ?? null };
+          let wire = 0;
+          res.on('data', (c: Buffer) => { wire += c.length; });
           const enc = String(res.headers['content-encoding'] ?? '');
           const stream =
             enc === 'gzip' ? res.pipe(zlib.createGunzip()) :
@@ -102,7 +115,22 @@ export class LiveHttp implements Http {
             for (const [k, v] of Object.entries(res.headers)) {
               if (k !== 'set-cookie' && v !== undefined) headers[k] = Array.isArray(v) ? v.join(', ') : v;
             }
+            const info: NetInfo = {
+              ip: remote.ip,
+              port: remote.port,
+              httpVersion: res.httpVersion,
+              reused,
+              dnsMs,
+              connectMs: tConnect === null ? null : Math.max(0, tConnect - (tLookup ?? 0)),
+              tlsMs: tSecure === null || tConnect === null ? null : Math.max(0, tSecure - tConnect),
+              ttfbMs: tHeaders - (tSecure ?? tConnect ?? 0),
+              totalMs: lap() + (dnsMs ?? 0),
+              wireBytes: wire,
+              bodyBytes: size,
+              encoding: enc || null,
+            };
             resolve({
+              net: info,
               status: res.statusCode ?? 0,
               headers,
               setCookies: res.headers['set-cookie'] ?? [],
@@ -114,6 +142,12 @@ export class LiveHttp implements Http {
           stream.on('error', (e) => (truncated ? finish() : reject(e)));
         },
       );
+      r.on('socket', (s) => {
+        if (!s.connecting) { reused = true; return; }
+        s.once('lookup', () => { tLookup = lap(); });
+        s.once('connect', () => { tConnect = lap(); });
+        s.once('secureConnect', () => { tSecure = lap(); });
+      });
       r.on('timeout', () => r.destroy(new Error('timeout')));
       r.on('error', reject);
       r.end(req.body);

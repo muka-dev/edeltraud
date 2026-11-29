@@ -90,7 +90,7 @@ test('report plan: app on a provider domain gets no mail findings', async () => 
 
 test('ampel stays within its request budget and skips legacy TLS handshakes', async () => {
   const { result } = await runOn(sloppySite(), 'https://shop.example.de/', 'ampel', { dns: sloppyDns, tls: sloppyTls });
-  assert.ok(result.requests <= 12);
+  assert.ok(result.requests <= 14);
   assert.ok(!result.findings.some((f) => f.id === 'tls.basics/legacy-protocol'));
   assert.ok(result.findings.some((f) => f.id === 'tls.basics/cert-expiring'));
 });

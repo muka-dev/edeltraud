@@ -186,6 +186,41 @@ test('commerce routes: checkout validates input, webhook gets the raw body, owne
   });
 });
 
+test('commerce routes: re-check link and customer area (form body, redirect, download)', async () => {
+  const seen: { method: string; path: string; t: string | null; email: string | null }[] = [];
+  const commerce = {
+    checkout: async () => ({ checkoutUrl: 'https://x' }),
+    webhook: async () => 200,
+    ownership: async () => ({ status: 200, html: '' }),
+    recheck: async (m: 'GET' | 'POST', id: string) => ({ status: 200, html: `<p>recheck ${m} ${id}</p>` }),
+    account: async (r: { method: string; path: string; query: URLSearchParams; form: URLSearchParams }) => {
+      seen.push({ method: r.method, path: r.path, t: r.query.get('t'), email: r.form.get('email') });
+      if (r.path === '/v1/account/logo') return { status: 200, html: `<p>${r.form.get('logo_type')} ${r.form.get('logo_b64')}</p>` };
+      if (r.path === '/v1/account/portal') return { status: 303, redirect: 'https://portal.example/' };
+      if (r.path === '/v1/account/report') return { status: 200, download: { name: 'b"ad name.html', body: '<p>r</p>' } };
+      return { status: 200, html: '<p>ok</p>' };
+    },
+  };
+  await withApi({ http: new ReplayHttp({}), pow: false, webDir: null, commerce }, async (base) => {
+    assert.equal(await (await fetch(`${base}/v1/recheck?job=abc&sig=x`, { method: 'POST' })).text(), '<p>recheck POST abc</p>');
+    const login = await fetch(`${base}/v1/account/login`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=k%40example.com' });
+    assert.equal(login.status, 200);
+    assert.equal(login.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(seen[0], { method: 'POST', path: '/v1/account/login', t: null, email: 'k@example.com' });
+    const portal = await fetch(`${base}/v1/account/portal?t=abc&id=1`, { redirect: 'manual' });
+    assert.equal(portal.status, 303);
+    assert.equal(portal.headers.get('location'), 'https://portal.example/');
+    const dl = await fetch(`${base}/v1/account/report?t=abc&id=1`);
+    assert.equal(dl.headers.get('content-disposition'), 'attachment; filename="b-ad-name.html"');
+    assert.equal((await fetch(`${base}/v1/accountx`)).status, 404);
+    const fd = new FormData();
+    fd.append('logo', new Blob(['<svg/>'], { type: 'image/svg+xml' }), 'l.svg');
+    const logo = await fetch(`${base}/v1/account/logo?t=abc`, { method: 'POST', body: fd });
+    assert.equal(await logo.text(), `<p>image/svg+xml ${Buffer.from('<svg/>').toString('base64')}</p>`);
+    assert.match(logo.headers.get('content-security-policy')!, /img-src data:/);
+  });
+});
+
 test('payment page: only /pay may load Paddle.js; config only when payment is set up', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'web-'));
   writeFileSync(join(dir, 'index.html'), '<!doctype html>');
@@ -227,4 +262,14 @@ test('health: extra check answers 503 without personal data when not ok', async 
     assert.equal(r.status, 503);
     assert.deepEqual(await r.json(), { ok: false, jobs: 'stalled', stalled: 2 });
   });
+});
+
+test('scan sends a conversion event with the traffic light only', async () => {
+  const seen: [string, object?][] = [];
+  await withApi({ http: new ReplayHttp(vulnerableSite()), pow: false, track: (n, d) => seen.push([n, d]) }, async (base) => {
+    assert.equal((await post(base, { url: 'vibe.example.com' })).status, 200);
+    assert.equal((await post(base, { url: 'vibe.example.com' })).status, 200);
+    assert.equal((await post(base, { url: '' })).status, 400);
+  });
+  assert.deepEqual(seen, [['scan', { light: 'red', cached: false }], ['scan', { light: 'red', cached: true }]]);
 });

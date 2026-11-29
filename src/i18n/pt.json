@@ -117,14 +117,31 @@
     "jobs.failure.title": "Não foi possível concluir automaticamente a verificação de {host}",
     "jobs.failure.body": "Isto acontece ocasionalmente. Markus Kosmal analisa o caso pessoalmente, em regra num dia útil. Não é necessária nenhuma ação.",
     "report.fix.title": "Mandar corrigir: pacote de correção",
-    "report.fix.text": "Até 5 resultados críticos ou altos deste relatório são corrigidos em até 4 horas, como pull request no repositório, com nova verificação a seguir. 390 € sem IVA, 2 vagas por mês.",
+    "report.fix.text": "Até 5 resultados críticos ou altos deste relatório são corrigidos em até 4 horas, como pull request no repositório, com nova verificação a seguir. 390 €, 2 vagas por mês.",
     "report.fix.cta": "Pedir o pacote de correção",
+    "report.credit.title": "Crédito para a verificação de produção",
+    "report.credit.text": "O preço deste relatório ({amount} €) é descontado na totalidade na verificação de produção humana até {date}. Basta indicar o código no pedido.",
+    "report.credit.cta": "Pedir a verificação de produção com crédito",
+    "report.poweredBy": "Verificado com EDEL.TRAUD.AI",
+    "report.recheck.title": "Nova verificação",
+    "report.recheck.summary": "Em comparação com o relatório de {date}: {fixed} corrigidos, {open} ainda em aberto, {added} novos.",
+    "report.recheck.fixed": "Corrigidos:",
+    "report.recheck.added": "Novos:",
+    "report.recheck.incomplete": "Esta verificação não ficou completa; o que falta não conta como corrigido.",
+    "jobs.recheck.subject": "Nova verificação de {host}",
+    "jobs.recheck.title": "Nova verificação de {host}",
+    "jobs.recheck.link": "Iniciar a nova verificação gratuita depois de corrigir",
+    "jobs.recheck.terms": "Uma vez por relatório, no prazo de 30 dias. O resultado mostra o que foi corrigido, o que continua em aberto e o que é novo.",
     "jobs.watchOwnership.subject": "WatchDog para {host}: comprovativo para a verificação aprofundada mensal",
     "jobs.watchOwnership.title": "O WatchDog para {host} está ativo – opcionalmente com verificação aprofundada mensal",
     "jobs.watchOwnership.why": "A partir de agora, o WatchDog verifica todas as semanas de forma passiva, ou seja, como um visitante vê a aplicação. Uma vez por mês pode também verificar de forma ativa (p. ex. regras da base de dados e limite de tentativas de login). Isso só é permitido em aplicações do cliente; basta um registo DNS como comprovativo.",
     "jobs.watchOwnership.dns": "Registo DNS TXT",
     "jobs.watchOwnership.linkLabel": "Verificar comprovativo",
-    "jobs.watchOwnership.keep": "Manter o registo enquanto o WatchDog estiver ativo: é verificado de novo, sem aviso, antes de cada verificação aprofundada mensal. Sem ele, continua a verificação passiva semanal."
+    "jobs.watchOwnership.keep": "Manter o registo enquanto o WatchDog estiver ativo: é verificado de novo, sem aviso, antes de cada verificação aprofundada mensal. Sem ele, continua a verificação passiva semanal.",
+    "report.aicost.title": "Quanto custa um bot? Verificação de custos de IA",
+    "report.aicost.text": "Pelo menos uma função de IA está acessível sem login. A verificação de custos de IA testa se existem limite de pedidos e limite de tamanho, com até 5 pedidos reais mínimos por função, juntamente com a verificação aprofundada, por 49 €. Sem travão, 1.000 pedidos de um script podem custar, conforme o modelo, dezenas de euros; sem limite de tamanho, muitas vezes mais.",
+    "report.aicost.cta": "Verificação aprofundada com custos de IA",
+    "plan.deep-ai": "Verificação aprofundada com custos de IA"
   },
   "findings": {
     "secrets.server-key": {
@@ -226,6 +243,31 @@
       "title": "O browser chama {provider} diretamente",
       "explain": "A app fala com {provider} a partir do browser. Ou há uma chave no cliente, ou o acesso está tão aberto que qualquer pessoa pode gerar custos na conta da app.",
       "fix": "Encaminhar as chamadas por uma função própria no servidor que verifique o login e limite os pedidos por utilizador."
+    },
+    "privacy.forms": {
+      "title": "{count} formulário(s) recolhem dados pessoais",
+      "explain": "Nas páginas verificadas há formulários que pedem dados pessoais: {fields}. Cada dado precisa de uma finalidade, de uma base legal e de uma entrada na política de privacidade. Isto é uma indicação, não uma avaliação jurídica.",
+      "fix": "1. Pedir apenas o que é mesmo necessário. 2. Indicar finalidade e destinatários na política de privacidade. 3. Definir o prazo de conservação."
+    },
+    "privacy.forms-http": {
+      "title": "Formulário envia dados sem encriptação",
+      "explain": "Um formulário com dados pessoais ou palavra-passe envia para um endereço http ({target}). Os dados podem ser lidos pelo caminho.",
+      "fix": "Mudar o destino do formulário para https e redirecionar pedidos http para https."
+    },
+    "privacy.forms-external": {
+      "title": "Formulário envia dados para servidores de terceiros",
+      "explain": "Um formulário com dados pessoais ou palavra-passe envia diretamente para: {list}. Os dados vão assim para estes fornecedores. Isto é uma indicação, não uma avaliação jurídica.",
+      "fix": "1. Verificar se o fornecedor é necessário. 2. Celebrar um acordo de tratamento de dados. 3. Indicar o fornecedor na política de privacidade."
+    },
+    "privacy.llm-data-flow": {
+      "title": "Os dados introduzidos podem ir para fornecedores de IA fora da UE",
+      "explain": "A app tem formulários com dados pessoais e chama {list} diretamente a partir do browser. Dados pessoais podem assim chegar a este fornecedor fora da UE/EEE/Suíça. Se isso acontece de facto não se pode afirmar com certeza a partir de fora. Isto é uma indicação, não uma avaliação jurídica.",
+      "fix": "1. Verificar que dados vão para o fornecedor de IA e remover antes os dados pessoais. 2. Tratar do acordo de tratamento de dados e da base para a transferência para país terceiro. 3. Descrever na política de privacidade. 4. Usar uma região ou um fornecedor da UE sempre que possível."
+    },
+    "ai.prompt-injection-surface": {
+      "title": "As respostas da IA podem ser mostradas como HTML sem filtro",
+      "explain": "No código entregue, texto que parece uma resposta de IA é inserido na página como HTML em {count} local(is) (por exemplo dangerouslySetInnerHTML ou innerHTML), sem limpeza visível. Se texto manipulado chegar ao modelo (prompt injection), pode correr como markup ou script no browser dos utilizadores. Se isso acontece de facto não se pode afirmar com certeza a partir de fora.",
+      "fix": "Mostrar as respostas da IA como texto ou limpá-las com uma biblioteca como DOMPurify antes de as inserir; mostrar Markdown apenas com um renderizador que remova HTML por omissão."
     },
     "ai.browser-flag": {
       "title": "SDK de LLM ativado explicitamente no browser",
@@ -716,6 +758,16 @@
       "title": "A página reage com atraso (TBT {value})",
       "explain": "Tarefas longas de script bloqueiam o navegador durante {value} no total (bom: até {limit}). Cliques e introduções reagem com atraso nesse tempo. Medido num único carregamento em laboratório (desktop); os valores reais dos visitantes podem ser diferentes.",
       "fix": "1. Dividir scripts grandes e carregá-los mais tarde. 2. Evitar trabalho pesado no arranque ou passá-lo para um web worker. 3. Rever e reduzir scripts de terceiros."
+    },
+    "ai.cost-no-rate-limit": {
+      "title": "Função de IA {name} sem travão de custos",
+      "explain": "{count} pedidos seguidos à função de IA {name} foram todos respondidos, sem login e sem limite (sem 429). Cada pedido provoca uma chamada paga ao modelo de linguagem. Um script pode gerar faturas elevadas no fornecedor de IA em pouco tempo. Verificado com pedidos reais e mínimos após consentimento.",
+      "fix": "1. Exigir login na função (verificar o JWT, caso contrário 401). 2. Limitar pedidos por pessoa e por IP, p. ex. 20 por minuto, respondendo com 429. 3. Definir no fornecedor de IA um limite de gastos mensal e um alerta."
+    },
+    "ai.cost-no-input-limit": {
+      "title": "Função de IA {name} não limita o tamanho da entrada",
+      "explain": "Um pedido com {chars} caracteres a {name} foi aceite. Sem limite de tamanho, a aplicação paga também entradas muito longas, e um único pedido pode custar muitas vezes mais.",
+      "fix": "1. Limitar o tamanho da entrada no servidor (p. ex. 2.000 caracteres), caso contrário responder 413 ou 400. 2. Definir max_tokens para a resposta. 3. Não enviar um histórico (messages) ilimitado."
     }
   }
 }

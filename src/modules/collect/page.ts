@@ -36,6 +36,7 @@ export const collectPage: CheckModule<{ checkHttpRedirect: boolean }> = {
         setCookies: res.setCookies,
         html: res.body,
         redirects: res.redirects,
+        ...(res.net ? { net: res.net } : {}),
       };
       artifacts.push({ type: 'page', key: res.finalUrl, data: page });
     } catch (e) {

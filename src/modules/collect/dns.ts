@@ -1,10 +1,5 @@
 import type { Artifact, CheckModule, DnsRecordType, NotChecked } from '../../core/types.ts';
 
-const TWO_LEVEL = new Set([
-  'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'com.br', 'net.br', 'org.br', 'app.br', 'dev.br', 'com.pt', 'co.at', 'or.at', 'gv.at',
-  'com.au', 'co.nz', 'co.jp', 'com.mx', 'com.ar', 'co.za',
-]);
-
 /** Hosting providers whose domain the app lives on: mail/DNS records there are not the app owner's. Longest suffix wins. */
 const PLATFORMS = [
   'lovable.app', 'lovableproject.com', 'vercel.app', 'netlify.app', 'pages.dev', 'workers.dev', 'web.app', 'firebaseapp.com',
@@ -13,13 +8,9 @@ const PLATFORMS = [
   'appspot.com', 'run.app', 'deno.dev',
 ].sort((a, b) => b.length - a.length);
 
-/** Registrable domain by a small suffix list (no full public suffix list): last two labels, three for known two-level suffixes. */
-export function registrableDomain(host: string): string {
-  const labels = host.toLowerCase().replace(/\.$/, '').split('.').filter(Boolean);
-  if (labels.length <= 2) return labels.join('.');
-  const last2 = labels.slice(-2).join('.');
-  return labels.slice(TWO_LEVEL.has(last2) ? -3 : -2).join('.');
-}
+import { registrableDomain } from '../psl.ts';
+
+export { registrableDomain };
 
 /** Returns the provider suffix if the host is on a platform domain, else null. */
 export function platformOf(host: string): string | null {

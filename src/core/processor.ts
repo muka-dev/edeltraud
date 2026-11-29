@@ -77,6 +77,8 @@ export async function runPlan(opts: RunOptions): Promise<RunOutput> {
   const findings: Finding[] = [];
   const status: ScanResult['modules'] = [];
   let complete = true;
+  /** Modules that could not do their work (skipped for a reason other than 'condition', error, budget). */
+  const failed = new Set<string>();
 
   try {
     for (const layer of order) {
@@ -85,7 +87,10 @@ export async function runPlan(opts: RunOptions): Promise<RunOutput> {
           const { mod, params } = byId.get(m.id)!;
           const t0 = now();
           const skip = (reason: NotChecked['reason'], detail?: string) => {
-            if (reason !== 'condition') complete = false;
+            if (reason !== 'condition') {
+              complete = false;
+              failed.add(m.id);
+            }
             notChecked.push(detail ? { module: m.id, reason, detail } : { module: m.id, reason });
             status.push({ id: m.id, version: m.version, status: 'skipped', ms: 0 });
           };
@@ -94,7 +99,16 @@ export async function runPlan(opts: RunOptions): Promise<RunOutput> {
           if (controller.signal.aborted) return skip('budget', 'time limit reached');
           if (!conditionHolds(m, facts)) return skip('condition');
           const missing = missingInputs(m, artifacts, facts);
-          if (missing.length) return skip('dependency', `no ${missing.join(', ')}`);
+          if (missing.length) {
+            // Inputs are absent because the site has none (e.g. no JavaScript), not because a producer
+            // failed: nothing to check, which must not make the run incomplete.
+            const providers = (r: string) => runnable.filter((s) => s.mod.manifest.provides.includes(r)).map((s) => s.mod.manifest.id);
+            const absent = missing.every((r) => {
+              const ps = providers(r);
+              return ps.length > 0 && ps.every((id) => !failed.has(id));
+            });
+            return skip(absent ? 'condition' : 'dependency', absent ? `the site has no ${missing.join(', ')}` : `no ${missing.join(', ')}`);
+          }
 
           try {
             const out = await withTimeout(
@@ -126,10 +140,14 @@ export async function runPlan(opts: RunOptions): Promise<RunOutput> {
             notChecked.push(...(out.notChecked ?? []));
             // A module that could not do all its work (budget, fetch errors) makes the run incomplete:
             // 'nothing found' then must not read as green.
-            if ((out.notChecked ?? []).some((n) => n.reason === 'budget' || n.reason === 'error' || n.reason === 'dependency')) complete = false;
+            if ((out.notChecked ?? []).some((n) => n.reason === 'budget' || n.reason === 'error' || n.reason === 'dependency')) {
+              complete = false;
+              failed.add(m.id);
+            }
             status.push({ id: m.id, version: m.version, status: 'ok', ms: now() - t0 });
           } catch (e) {
             complete = false;
+            failed.add(m.id);
             const budget = e instanceof BudgetExceededError || e instanceof TimeoutError;
             log.warn(`${m.id} failed`, e);
             notChecked.push({ module: m.id, reason: budget ? 'budget' : 'error', detail: errorText(e) });

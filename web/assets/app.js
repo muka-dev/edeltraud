@@ -22,7 +22,9 @@ const T = {
     ctaReportBtn: 'Bericht kaufen · 49 €',
     ctaWatchBtn: 'WatchDog · 19 €/Monat',
     ctaDeepBtn: 'Tiefenprüfung kaufen · 149 €',
+    ctaAiCost: "KI-Kostencheck dazubuchen (+49 €): Es werden bis zu 5 echte Anfragen je KI-Funktion gesendet, die beim Betreiber geringe Kosten verursachen.",
     ctaWatchYBtn: 'WatchDog · 190 €/Jahr',
+    ctaAgencyBtn: 'Agentur · 99 €/Monat',
     orderHint: 'Zuerst die Adresse der App prüfen. Danach geht es direkt zur Bestellung.',
     ctaFallbackBtn: 'Bericht anfragen',
     buying: 'Bezahlseite wird vorbereitet …',
@@ -30,6 +32,30 @@ const T = {
     ctaHuman: 'Für alles hinter der Anmeldung braucht es einen Menschen.',
     ctaHumanBtn: 'Produktionscheck ansehen',
     target: 'Adresse',
+    sev: { critical: 'Kritisch', high: 'Hoch', medium: 'Mittel', low: 'Niedrig' },
+    stackLabel: 'Erkannt',
+    durationLabel: 'Dauer',
+    coverageLabel: 'Abdeckung',
+    coverage: (n) => n ? `${n} Prüfung(en) ausgelassen` : 'vollständig',
+    findingsLabel: 'Wichtigste Befunde',
+    infra: {
+      title: 'Maschinenraum',
+      sub: 'Öffentlich sichtbare Daten, ermittelt aus normalen Anfragen und Namensauskünften.',
+      gauge: 'Antwortzeit',
+      gaugeUnit: 'ms bis zum ersten Byte',
+      samples: (n, min, med) => `${n} Messung(en), schnellste ${min} ms, Median ${med} ms`,
+      pipe: 'Weg der Anfrage',
+      steps: { dns: 'Namenssuche', connect: 'Verbindung', tls: 'Verschlüsselung', wait: 'Wartezeit', load: 'Übertragung' },
+      address: 'Adresse', ip: 'IP-Adresse', port: 'Port', ptr: 'Rückwärtsname', network: 'Netz', provider: 'Anbieter / CDN', country: 'Land',
+      dns: 'Namensdienst', ns: 'Nameserver', soa: 'Zonenkopf (SOA)', cname: 'Weiterleitung (CNAME)', v4: 'IPv4', v6: 'IPv6', yes: 'ja', no: 'nein', unknown: 'unbekannt',
+      server: 'Webserver', software: 'Software', poweredBy: 'Angetrieben von', via: 'Zwischenstation', none: 'nicht angegeben',
+      proto: 'Protokolle', http: 'HTTP', tlsVersion: 'TLS', cipher: 'Chiffre', hsts: 'HSTS', httpsRedirect: 'http leitet auf https', status: 'Antwortcode', redirects: 'Weiterleitungen',
+      cert: 'Zertifikat', issuer: 'Aussteller', validTo: 'gültig bis', remaining: 'Restlaufzeit', daysLeft: (n) => `${n} Tage`, trusted: 'vertrauenswürdig',
+      compress: 'Kompression', used: 'Genutzt',
+      transfer: 'Übertragung', wire: 'auf der Leitung', body: 'ausgepackt', saved: 'Ersparnis',
+      cache: 'Zwischenspeicher', cacheControl: 'Cache-Control', etag: 'ETag', lastMod: 'Last-Modified', type: 'Inhaltstyp',
+      ms: (n) => `${n} ms`,
+    },
     err: {
       invalid_url: 'Diese Adresse lässt sich nicht prüfen (intern oder ungültig).',
       blocked_target: 'Diese Adresse lässt sich nicht prüfen (intern oder ungültig).',
@@ -61,7 +87,9 @@ const T = {
     ctaReportBtn: 'Buy report · €49',
     ctaWatchBtn: 'WatchDog · €19/month',
     ctaDeepBtn: 'Buy deep check · €149',
+    ctaAiCost: "Add the AI cost check (+€49): up to 5 real requests per AI function are sent, causing small costs for the operator.",
     ctaWatchYBtn: 'WatchDog · €190/year',
+    ctaAgencyBtn: 'Agency · €99/month',
     orderHint: 'First check the address of the app. The order follows right after.',
     ctaFallbackBtn: 'Request report',
     buying: 'Preparing the payment page …',
@@ -69,6 +97,30 @@ const T = {
     ctaHuman: 'Everything behind the login needs a human.',
     ctaHumanBtn: 'See the production check',
     target: 'Address',
+    sev: { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' },
+    stackLabel: 'Detected',
+    durationLabel: 'Duration',
+    coverageLabel: 'Coverage',
+    coverage: (n) => n ? `${n} check(s) skipped` : 'complete',
+    findingsLabel: 'Top findings',
+    infra: {
+      title: 'Engine room',
+      sub: 'Publicly visible data, gathered from ordinary requests and name lookups.',
+      gauge: 'Response time',
+      gaugeUnit: 'ms to first byte',
+      samples: (n, min, med) => `${n} sample(s), fastest ${min} ms, median ${med} ms`,
+      pipe: 'Path of the request',
+      steps: { dns: 'Name lookup', connect: 'Connection', tls: 'Encryption', wait: 'Waiting', load: 'Transfer' },
+      address: 'Address', ip: 'IP address', port: 'Port', ptr: 'Reverse name', network: 'Network', provider: 'Provider / CDN', country: 'Country',
+      dns: 'Name service', ns: 'Name servers', soa: 'Zone header (SOA)', cname: 'Alias (CNAME)', v4: 'IPv4', v6: 'IPv6', yes: 'yes', no: 'no', unknown: 'unknown',
+      server: 'Web server', software: 'Software', poweredBy: 'Powered by', via: 'Via', none: 'not disclosed',
+      proto: 'Protocols', http: 'HTTP', tlsVersion: 'TLS', cipher: 'Cipher', hsts: 'HSTS', httpsRedirect: 'http redirects to https', status: 'Status code', redirects: 'Redirects',
+      cert: 'Certificate', issuer: 'Issuer', validTo: 'valid until', remaining: 'Remaining', daysLeft: (n) => `${n} days`, trusted: 'trusted',
+      compress: 'Compression', used: 'In use',
+      transfer: 'Transfer', wire: 'on the wire', body: 'unpacked', saved: 'Saved',
+      cache: 'Caching', cacheControl: 'Cache-Control', etag: 'ETag', lastMod: 'Last-Modified', type: 'Content type',
+      ms: (n) => `${n} ms`,
+    },
     err: {
       invalid_url: 'This address cannot be checked (internal or invalid).',
       blocked_target: 'This address cannot be checked (internal or invalid).',
@@ -100,7 +152,9 @@ const T = {
     ctaReportBtn: 'Comprar relatório · 49 €',
     ctaWatchBtn: 'WatchDog · 19 €/mês',
     ctaDeepBtn: 'Comprar verificação aprofundada · 149 €',
+    ctaAiCost: "Adicionar a verificação de custos de IA (+49 €): são enviados até 5 pedidos reais por função de IA, com pequenos custos para o operador.",
     ctaWatchYBtn: 'WatchDog · 190 €/ano',
+    ctaAgencyBtn: 'Agência · 99 €/mês',
     orderHint: 'Primeiro verifique o endereço da app. A encomenda segue logo a seguir.',
     ctaFallbackBtn: 'Pedir relatório',
     buying: 'A preparar a página de pagamento …',
@@ -108,6 +162,30 @@ const T = {
     ctaHuman: 'Tudo o que está atrás do login precisa de uma pessoa.',
     ctaHumanBtn: 'Ver a verificação de produção',
     target: 'Endereço',
+    sev: { critical: 'Crítico', high: 'Alto', medium: 'Médio', low: 'Baixo' },
+    stackLabel: 'Detetado',
+    durationLabel: 'Duração',
+    coverageLabel: 'Cobertura',
+    coverage: (n) => n ? `${n} verificação(ões) omitida(s)` : 'completa',
+    findingsLabel: 'Resultados principais',
+    infra: {
+      title: 'Casa das máquinas',
+      sub: 'Dados visíveis publicamente, obtidos de pedidos normais e consultas de nomes.',
+      gauge: 'Tempo de resposta',
+      gaugeUnit: 'ms até ao primeiro byte',
+      samples: (n, min, med) => `${n} medição(ões), mais rápida ${min} ms, mediana ${med} ms`,
+      pipe: 'Percurso do pedido',
+      steps: { dns: 'Resolução do nome', connect: 'Ligação', tls: 'Cifragem', wait: 'Espera', load: 'Transferência' },
+      address: 'Endereço', ip: 'Endereço IP', port: 'Porta', ptr: 'Nome inverso', network: 'Rede', provider: 'Fornecedor / CDN', country: 'País',
+      dns: 'Serviço de nomes', ns: 'Servidores de nomes', soa: 'Cabeçalho da zona (SOA)', cname: 'Alias (CNAME)', v4: 'IPv4', v6: 'IPv6', yes: 'sim', no: 'não', unknown: 'desconhecido',
+      server: 'Servidor web', software: 'Software', poweredBy: 'Movido por', via: 'Via', none: 'não indicado',
+      proto: 'Protocolos', http: 'HTTP', tlsVersion: 'TLS', cipher: 'Cifra', hsts: 'HSTS', httpsRedirect: 'http redireciona para https', status: 'Código de estado', redirects: 'Redirecionamentos',
+      cert: 'Certificado', issuer: 'Emissor', validTo: 'válido até', remaining: 'Restante', daysLeft: (n) => `${n} dias`, trusted: 'de confiança',
+      compress: 'Compressão', used: 'Em uso',
+      transfer: 'Transferência', wire: 'na rede', body: 'descomprimido', saved: 'Poupança',
+      cache: 'Cache', cacheControl: 'Cache-Control', etag: 'ETag', lastMod: 'Last-Modified', type: 'Tipo de conteúdo',
+      ms: (n) => `${n} ms`,
+    },
     err: {
       invalid_url: 'Este endereço não pode ser verificado (interno ou inválido).',
       blocked_target: 'Este endereço não pode ser verificado (interno ou inválido).',
@@ -138,7 +216,7 @@ const resultBody = $('result-body');
 /** Product chosen on m-ko.de/check/ (?order=…): offered first after the free check. */
 const ORDER = (() => {
   const o = new URLSearchParams(window.location.search).get('order');
-  return ['report', 'deep', 'watchdog', 'watchdog-y'].includes(o) ? o : null;
+  return ['report', 'deep', 'watchdog', 'watchdog-y', 'agency'].includes(o) ? o : null;
 })();
 
 function lang() {
@@ -277,6 +355,18 @@ function buyButton(text, target, product, className) {
   return b;
 }
 
+/** KI-Kostencheck: one checkbox that is both the add-on and the customer's consent to real requests. */
+const AI_COST = new URLSearchParams(window.location.search).get('addon') === 'ai-cost';
+let aiCostBox = null;
+function aiCostOption() {
+  const label = el('label', null, 'consent addon');
+  aiCostBox = document.createElement('input');
+  aiCostBox.type = 'checkbox';
+  aiCostBox.checked = AI_COST;
+  label.append(aiCostBox, el('span', ' ' + t().ctaAiCost));
+  return label;
+}
+
 async function buy(button, url, product) {
   button.disabled = true;
   showStatus(t().buying);
@@ -285,6 +375,7 @@ async function buy(button, url, product) {
     let nonce;
     if (challenge) nonce = await solveChallenge(challenge, () => {});
     const body = { url, product, lang: apiLang() };
+    if (product === 'deep' && aiCostBox && aiCostBox.checked) { body.addons = ['ai-cost']; body.consent = true; }
     if (challenge) body.pow = { salt: challenge.salt, nonce, expires: challenge.expires, signature: challenge.signature };
     const res = await fetch('/v1/checkout', {
       method: 'POST',
@@ -313,7 +404,7 @@ function str(v) { return typeof v === 'string' ? v : ''; }
 
 function renderFinding(f) {
   const sev = ['critical', 'high', 'medium', 'low', 'info'].includes(f.severity) ? f.severity : 'info';
-  const li = el('li', null, `finding finding--${sev}`);
+  const li = el('li', null, `finding panel finding--${sev}`);
   li.append(el('span', str(f.severityLabel) || sev, 'finding__sev'));
   li.append(el('h3', str(f.title)));
   if (str(f.explain)) li.append(el('p', f.explain));
@@ -338,13 +429,199 @@ function ctaLink(text, href, className) {
   return a;
 }
 
+
+// ---------- engine room (infrastructure facts) ----------
+
+const SVG = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, text) {
+  const n = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const txt = (v) => (typeof v === 'string' && v ? v.slice(0, 160) : '');
+
+/** Position on the dial for a response time: square-root scale, 0 to 2000 ms. */
+export function gaugeFraction(ms) {
+  return Math.sqrt(Math.min(Math.max(ms, 0), 2000) / 2000);
+}
+
+function gaugeSvg(ms, label) {
+  const cx = 60, cy = 62, r = 46;
+  const pt = (f, rad) => [cx - rad * Math.cos(Math.PI * f), cy - rad * Math.sin(Math.PI * f)];
+  const arc = (f0, f1, color) => {
+    const [x0, y0] = pt(f0, r), [x1, y1] = pt(f1, r);
+    return svg('path', { d: `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`, fill: 'none', stroke: color, 'stroke-width': 7, 'stroke-linecap': 'butt', class: 'gauge__zone' });
+  };
+  const g = svg('svg', { viewBox: '0 0 120 78', class: 'gauge', role: 'img', 'aria-label': label });
+  g.append(svg('path', { d: 'M6 66 L6 62 A54 54 0 0 1 114 62 L114 66 Z', class: 'gauge__bezel' }));
+  const zones = [[0, gaugeFraction(200), 'var(--leaf)'], [gaugeFraction(200), gaugeFraction(600), 'var(--sun)'], [gaugeFraction(600), gaugeFraction(1200), '#FF8A3D'], [gaugeFraction(1200), 1, 'var(--red)']];
+  for (const [a, b, c] of zones) g.append(arc(a, b, c));
+  for (const v of [0, 100, 250, 500, 1000, 2000]) {
+    const f = gaugeFraction(v);
+    const [x0, y0] = pt(f, r - 6), [x1, y1] = pt(f, r + 5), [tx, ty] = pt(f, r - 13);
+    g.append(svg('line', { x1: x0, y1: y0, x2: x1, y2: y1, class: 'gauge__tick' }));
+    g.append(svg('text', { x: tx, y: ty + 2, class: 'gauge__num', 'text-anchor': 'middle' }, v >= 1000 ? `${v / 1000}s` : String(v)));
+  }
+  const needle = svg('g', { class: 'gauge__needle' });
+  needle.append(svg('line', { x1: cx, y1: cy + 6, x2: cx, y2: cy - r + 2, class: 'gauge__hand' }));
+  needle.style.setProperty('--a', `${(-90 + 180 * gaugeFraction(ms)).toFixed(1)}deg`);
+  g.append(needle, svg('circle', { cx, cy, r: 5, class: 'gauge__hub' }));
+  return g;
+}
+
+/** Brass plate with rows of label/value pairs. Rows with no value are left out. */
+function plate(title, rows, extra) {
+  const sec = el('section', null, 'plate');
+  sec.append(el('h4', title, 'plate__title'));
+  const dl = el('dl', null, 'plate__rows');
+  for (const [k, v, cls] of rows) {
+    if (v === null || v === undefined || v === '') continue;
+    const d = el('div');
+    d.append(el('dt', k));
+    d.append(v instanceof Node ? v : el('dd', String(v), cls || ''));
+    dl.append(d);
+  }
+  sec.append(dl);
+  if (extra) sec.append(extra);
+  return sec;
+}
+
+function lever(label, on) {
+  const li = el('li', null, `lever lever--${on === true ? 'on' : on === false ? 'off' : 'na'}`);
+  li.append(el('span', '', 'lever__lamp'), el('span', label));
+  return li;
+}
+
+export function renderInfra(i, tx) {
+  if (!i || typeof i !== 'object') return null;
+  const n = tx.infra;
+  const wrap = el('section', null, 'engine panel span-2');
+  wrap.setAttribute('aria-label', n.title);
+
+  const head = el('header', null, 'engine__head');
+  const cog = svg('svg', { viewBox: '0 0 24 24', class: 'engine__cog', 'aria-hidden': 'true' });
+  cog.append(svg('path', { d: 'M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6zm9 4.8-2.1.5a7 7 0 0 1-.8 1.9l1.1 1.9-1.9 1.9-1.9-1.1a7 7 0 0 1-1.9.8L13 21h-2l-.5-2.1a7 7 0 0 1-1.9-.8l-1.9 1.1-1.9-1.9 1.1-1.9a7 7 0 0 1-.8-1.9L3 13v-2l2.1-.5a7 7 0 0 1 .8-1.9L4.8 6.7l1.9-1.9 1.9 1.1a7 7 0 0 1 1.9-.8L11 3h2l.5 2.1a7 7 0 0 1 1.9.8l1.9-1.1 1.9 1.9-1.1 1.9a7 7 0 0 1 .8 1.9L21 11z', fill: 'currentColor', 'fill-rule': 'evenodd' }));
+  const ht = el('div');
+  ht.append(el('h3', n.title, 'engine__title'), el('p', n.sub, 'engine__sub'));
+  head.append(cog, ht);
+  wrap.append(head);
+
+  const tm = i.timings && typeof i.timings === 'object' ? i.timings : {};
+  const ttfb = isNum(tm.ttfbMedianMs) ? tm.ttfbMedianMs : isNum(tm.ttfbMs) ? tm.ttfbMs : null;
+
+  // Dial and pipe: how long the request took, step by step.
+  const top = el('div', null, 'engine__top');
+  if (ttfb !== null) {
+    const gw = el('figure', null, 'gauge-wrap');
+    gw.append(gaugeSvg(ttfb, `${n.gauge}: ${ttfb} ms`));
+    const cap = el('figcaption');
+    cap.append(el('strong', String(ttfb), 'gauge__value'), el('span', ` ${n.gaugeUnit}`));
+    if (isNum(tm.samples) && tm.samples > 1 && isNum(tm.ttfbMinMs)) cap.append(el('small', n.samples(tm.samples, tm.ttfbMinMs, ttfb)));
+    gw.append(cap);
+    top.append(gw);
+  }
+  const steps = [
+    ['dns', tm.dnsMs], ['connect', tm.connectMs], ['tls', tm.tlsMs], ['wait', tm.ttfbMs],
+  ].filter(([, v]) => isNum(v));
+  if (isNum(tm.totalMs) && steps.length) {
+    const used = steps.reduce((a, [, v]) => a + v, 0);
+    steps.push(['load', Math.max(0, tm.totalMs - used)]);
+    const pw = el('div', null, 'pipe-wrap');
+    pw.append(el('span', n.pipe, 'panel__label'));
+    const pipe = el('ol', null, 'pipe');
+    const total = Math.max(1, steps.reduce((a, [, v]) => a + v, 0));
+    for (const [k, v] of steps) {
+      const li = el('li', null, `pipe__seg pipe__seg--${k}`);
+      li.style.flexGrow = String(Math.max(v, total * 0.06));
+      li.append(el('span', n.steps[k], 'pipe__name'), el('span', n.ms(v), 'pipe__ms'));
+      pipe.append(li);
+    }
+    pw.append(pipe);
+    pw.append(el('p', n.ms(tm.totalMs), 'pipe__total'));
+    top.append(pw);
+  }
+  if (top.childNodes.length === 1) top.classList.add('engine__top--solo');
+  if (top.childNodes.length) wrap.append(top);
+
+  const grid = el('div', null, 'plates');
+  const net = i.asn && typeof i.asn === 'object' ? i.asn : null;
+  const tag = (v) => txt(v) || null;
+  grid.append(plate(n.address, [
+    [n.ip, tag(i.ip), 'mono'],
+    [n.port, isNum(i.port) ? String(i.port) : null],
+    [n.ptr, tag(i.ptr)],
+    [n.network, net ? [txt(net.asn), txt(net.org)].filter(Boolean).join(' · ') : null],
+    [n.country, net ? tag(net.country) : null],
+    [n.provider, tag(i.provider)],
+  ]));
+  const d = i.dns && typeof i.dns === 'object' ? i.dns : {};
+  grid.append(plate(n.dns, [
+    [n.ns, Array.isArray(d.ns) && d.ns.length ? d.ns.map(txt).join(', ') : null],
+    [n.soa, tag(d.soa)],
+    [n.cname, Array.isArray(d.cname) && d.cname.length ? d.cname.map(txt).join(', ') : null],
+    [n.v4, d.ipv4 ? n.yes : n.no],
+    [n.v6, d.ipv6 ? n.yes : n.no],
+  ]));
+  const sv = i.server && typeof i.server === 'object' ? i.server : {};
+  grid.append(plate(n.server, [
+    [n.software, tag(sv.software) || n.none],
+    [n.poweredBy, tag(sv.poweredBy)],
+    [n.via, tag(sv.via)],
+  ]));
+  const h = i.http && typeof i.http === 'object' ? i.http : {};
+  const t = i.tls && typeof i.tls === 'object' ? i.tls : null;
+  const vers = el('dd', null, 'chips');
+  for (const v of Array.isArray(h.versions) ? h.versions : []) vers.append(el('span', txt(v), 'chip'));
+  grid.append(plate(n.proto, [
+    [n.http, vers.childNodes.length ? vers : null],
+    [n.tlsVersion, t ? tag(t.protocol) : null],
+    [n.cipher, t ? tag(t.cipher) : null],
+    [n.hsts, t ? tag(h.hsts) || n.no : null],
+    [n.httpsRedirect, h.httpsRedirect === true ? n.yes : h.httpsRedirect === false ? n.no : null],
+    [n.status, isNum(h.status) ? String(h.status) : null],
+    [n.redirects, isNum(h.redirects) ? String(h.redirects) : null],
+  ]));
+  if (t) {
+    grid.append(plate(n.cert, [
+      [n.issuer, tag(t.issuer)],
+      [n.validTo, tag(t.validTo) ? t.validTo.slice(0, 10) : null],
+      [n.remaining, isNum(t.daysLeft) ? n.daysLeft(t.daysLeft) : null],
+      [n.trusted, t.trusted ? n.yes : n.no],
+    ]));
+  }
+  const c = i.compression && typeof i.compression === 'object' ? i.compression : {};
+  const levers = el('ul', null, 'levers');
+  for (const k of ['gzip', 'br', 'zstd']) levers.append(lever(k, typeof c[k] === 'boolean' ? c[k] : null));
+  const tr = i.transfer && typeof i.transfer === 'object' && isNum(i.transfer.wireBytes) && isNum(i.transfer.bodyBytes) ? i.transfer : null;
+  const kb = (b) => (b >= 1024 ? `${(b / 1024).toFixed(1)} kB` : `${b} B`);
+  const saved = tr && tr.bodyBytes > 0 && tr.wireBytes < tr.bodyBytes ? Math.round((1 - tr.wireBytes / tr.bodyBytes) * 100) : null;
+  grid.append(plate(n.compress, [
+    [n.used, tag(c.used)],
+    [n.wire, tr ? kb(tr.wireBytes) : null],
+    [n.body, tr ? kb(tr.bodyBytes) : null],
+    [n.saved, saved === null ? null : `${saved} %`],
+  ], levers));
+  const ca = i.cache && typeof i.cache === 'object' ? i.cache : {};
+  grid.append(plate(n.cache, [
+    [n.cacheControl, tag(ca.cacheControl)],
+    [n.etag, ca.etag ? n.yes : n.no],
+    [n.lastMod, ca.lastModified ? n.yes : n.no],
+    [n.type, tag(i.contentType)],
+  ]));
+  wrap.append(grid);
+  return wrap;
+}
+
 export function renderResult(p) {
   const tx = t();
   const light = ['red', 'yellow', 'green', 'unknown'].includes(p.light) ? p.light : 'unknown';
   clear(resultBody);
   resultBox.setAttribute('aria-label', tx.result);
 
-  const verdict = el('div', null, 'verdict');
+  const dash = el('div', null, 'dash');
+  const verdict = el('div', null, 'verdict panel');
   const lamp = el('div', null, `light light--${light}`);
   lamp.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 3; i++) lamp.append(el('span', '', 'light__lamp'));
@@ -354,40 +631,72 @@ export function renderResult(p) {
   h2.id = 'result-heading';
   h2.tabIndex = -1;
   head.append(h2);
+  if (str(p.target)) head.append(el('p', `${tx.target}: ${p.target}`, 'verdict__target'));
   verdict.append(lamp, head);
-  resultBody.append(verdict);
+  dash.append(verdict);
 
-  if (str(p.target)) resultBody.append(el('p', `${tx.target}: ${p.target}`, 'verdict__target'));
-  if (p.cached) resultBody.append(el('p', tx.cached, 'note-cached'));
+  // Instruments: all findings per severity, including the ones the free check does not show.
+  const counts = p.counts && typeof p.counts === 'object' ? p.counts : {};
+  const kpis = el('ul', null, 'kpis');
+  for (const sev of ['critical', 'high', 'medium', 'low']) {
+    const n = Number(counts[sev]) || 0;
+    const li = el('li', null, `kpi panel kpi--${sev}${n ? '' : ' kpi--zero'}`);
+    li.append(el('span', tx.sev[sev], 'kpi__label'), el('span', String(n), 'kpi__value'));
+    kpis.append(li);
+  }
+  dash.append(kpis);
+
+  const nc = Array.isArray(p.notChecked) ? p.notChecked : [];
+  const meta = el('dl', null, 'meta panel span-2');
+  const item = (label, value) => { const d = el('div'); d.append(el('dt', label)); if (value) d.append(value); meta.append(d); };
+  const stack = Array.isArray(p.stack) ? p.stack.filter((x) => typeof x === 'string').slice(0, 8) : [];
+  if (stack.length) {
+    const dd = el('dd', null, 'chips');
+    for (const x of stack) dd.append(el('span', x, 'chip'));
+    item(tx.stackLabel, dd);
+  }
+  if (typeof p.durationMs === 'number') item(tx.durationLabel, el('dd', `${(p.durationMs / 1000).toFixed(1)} s`));
+  item(tx.coverageLabel, el('dd', tx.coverage(nc.length)));
+  dash.append(meta);
+  if (p.cached) dash.append(el('p', tx.cached, 'note-cached span-2'));
+  const engine = renderInfra(p.infra, tx);
+  if (engine) dash.append(engine);
 
   const findings = Array.isArray(p.findings) ? p.findings.slice(0, 3) : [];
   if (findings.length) {
+    const sec = el('section', null, 'span-2');
+    sec.setAttribute('aria-label', tx.findingsLabel);
+    sec.append(el('span', tx.findingsLabel, 'panel__label'));
     const ul = el('ul', null, 'findings');
+    ul.style.marginTop = '0.5rem';
     for (const f of findings) ul.append(renderFinding(f || {}));
-    resultBody.append(ul);
+    sec.append(ul);
+    dash.append(sec);
   }
-  if (str(p.lockedText)) resultBody.append(el('p', p.lockedText, 'locked'));
+  if (str(p.lockedText)) dash.append(el('p', p.lockedText, 'locked panel span-2'));
 
-  const nc = Array.isArray(p.notChecked) ? p.notChecked : [];
   if (nc.length) {
-    const d = el('details', null, 'notchecked');
+    const d = el('details', null, 'notchecked panel span-2');
     d.append(el('summary', `${tx.notChecked} (${nc.length})`));
     const ul = el('ul');
     for (const n of nc) ul.append(el('li', `${str(n && n.module)}: ${str(n && n.reason)}`));
     d.append(ul);
-    resultBody.append(d);
+    dash.append(d);
   }
 
-  if (str(p.always)) resultBody.append(el('p', p.always, 'always'));
-  if (str(p.disclaimer)) resultBody.append(el('p', p.disclaimer, 'disclaimer'));
+  if (str(p.always)) dash.append(el('p', p.always, 'always span-2'));
+  if (str(p.disclaimer)) dash.append(el('p', p.disclaimer, 'disclaimer span-2'));
+  resultBody.append(dash);
 
   const ctas = el('div', null, 'ctas');
-  const c1 = el('div', null, 'cta');
-  const label = { report: tx.ctaReportBtn, deep: tx.ctaDeepBtn, watchdog: tx.ctaWatchBtn, 'watchdog-y': tx.ctaWatchYBtn };
+  ctas.style.marginTop = '1rem';
+  const c1 = el('div', null, 'cta panel');
+  const label = { report: tx.ctaReportBtn, deep: tx.ctaDeepBtn, watchdog: tx.ctaWatchBtn, 'watchdog-y': tx.ctaWatchYBtn, agency: tx.ctaAgencyBtn };
   const offer = ORDER && ORDER !== 'report' && ORDER !== 'watchdog' ? ['report', ORDER, 'watchdog'] : ['report', 'watchdog'];
   if (ORDER) offer.sort((a, b) => (b === ORDER) - (a === ORDER));
   c1.append(el('p', tx.ctaReport), ...offer.map((k, i) => buyButton(label[k], p.target, k, i === 0 ? 'btn' : 'btn btn--ghost')));
-  const c2 = el('div', null, 'cta');
+  if (offer.includes('deep')) c1.append(aiCostOption());
+  const c2 = el('div', null, 'cta panel');
   c2.append(el('p', tx.ctaHuman), ctaLink(tx.ctaHumanBtn, 'https://m-ko.de/check/', 'btn btn--ghost'));
   ctas.append(c1, c2);
   resultBody.append(ctas);
@@ -433,6 +742,15 @@ form.addEventListener('submit', (ev) => {
   const url = input.value.trim();
   if (!url) { showError(t().empty); input.focus(); return; }
   run(url);
+});
+
+// Legitimate test targets: a pick fills the address field.
+form.addEventListener('click', (ev) => {
+  const pick = ev.target instanceof Element ? ev.target.closest('[data-target]') : null;
+  if (!pick) return;
+  input.value = pick.getAttribute('data-target');
+  pick.closest('details')?.removeAttribute('open');
+  input.focus();
 });
 
 if (ORDER) {

@@ -27,7 +27,7 @@ function codeHintsLlm(name: string, bundles: readonly BundleData[]): boolean {
   return false;
 }
 
-function candidates(ctx: ModuleContext, bundles: readonly BundleData[], fallbackOrigin: string): { name: string; url: string }[] {
+export function candidates(ctx: ModuleContext, bundles: readonly BundleData[], fallbackOrigin: string): { name: string; url: string }[] {
   const list = (ctx.artifacts.list('endpoints')[0]?.data as EndpointsData | undefined)?.list ?? [];
   const seen = new Set<string>();
   const out: { name: string; url: string }[] = [];

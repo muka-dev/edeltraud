@@ -22,15 +22,18 @@ import { WELLKNOWN_ANALYZERS } from './analyze/wellknown.ts';
 import { ENDPOINT_MODULES } from './analyze/endpoints.ts';
 import { API_MODULES } from './probe/api.ts';
 import { aiEdgeFunctionOpen } from './probe/ai-edge.ts';
+import { aiCostGuard } from './probe/ai-cost.ts';
 import { authEnumeration, ratelimitAuth } from './probe/auth-login.ts';
 import { collectDns } from './collect/dns.ts';
+import { collectInfra } from './collect/infra.ts';
 import { dnsMail } from './analyze/dns.ts';
 import { headersCspQuality } from './analyze/csp.ts';
 import { depsVulnerable } from './analyze/deps.ts';
 import { collectErrorpages } from './collect/errorpages.ts';
 import { buildDevMode } from './analyze/build.ts';
 import { errorsVerbose } from './analyze/errors.ts';
-import { aiClientLlmCall } from './analyze/ai.ts';
+import { aiClientLlmCall, aiPromptInjectionSurface } from './analyze/ai.ts';
+import { privacyForms, privacyLlmDataFlow } from './analyze/forms.ts';
 import { firebaseConfig, supabaseConfig } from './analyze/backend.ts';
 import { cookiesFlags, headersSecurity } from './analyze/headers.ts';
 import { secretsFrontend } from './analyze/secrets.ts';
@@ -52,6 +55,7 @@ export const MODULES: readonly CheckModule<any>[] = [
   collectWellknown,
   collectCrawl,
   collectDns,
+  collectInfra,
   collectErrorpages,
   stackDetect,
   secretsFrontend,
@@ -64,6 +68,9 @@ export const MODULES: readonly CheckModule<any>[] = [
   supabaseConfig,
   firebaseConfig,
   aiClientLlmCall,
+  aiPromptInjectionSurface,
+  privacyForms,
+  privacyLlmDataFlow,
   depsVulnerable,
   buildDevMode,
   errorsVerbose,
@@ -92,6 +99,7 @@ export const MODULES: readonly CheckModule<any>[] = [
   ...ENDPOINT_MODULES,
   ...API_MODULES,
   aiEdgeFunctionOpen,
+  aiCostGuard,
   authEnumeration,
   ratelimitAuth,
 ];

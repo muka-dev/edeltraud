@@ -18,6 +18,12 @@ export class LiveDns implements Dns {
         case 'CNAME': return await this.r.resolveCname(name);
         case 'MX': return (await this.r.resolveMx(name)).map((m) => `${m.priority} ${m.exchange || '.'}`);
         case 'TXT': return (await this.r.resolveTxt(name)).map((chunks) => chunks.join(''));
+        case 'NS': return await this.r.resolveNs(name);
+        case 'SOA': {
+          const o = await this.r.resolveSoa(name);
+          return [`${o.nsname} ${o.hostmaster} ${o.serial} ${o.refresh} ${o.retry} ${o.expire} ${o.minttl}`];
+        }
+        case 'PTR': return await this.r.reverse(name);
         case 'CAA':
           return (await this.r.resolveCaa(name)).map((c) => {
             const tag = Object.keys(c).find((k) => k !== 'critical') ?? 'unknown';

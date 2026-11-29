@@ -117,14 +117,31 @@
     "jobs.failure.title": "The check of {host} could not be completed automatically",
     "jobs.failure.body": "This happens occasionally. Markus Kosmal will look at it personally, usually within one working day. No further action is needed.",
     "report.fix.title": "Get it fixed: fix package",
-    "report.fix.text": "Up to 5 critical or high findings from this report are fixed in up to 4 hours, as a pull request in the repository, followed by a re-check. €390 net, 2 slots per month.",
+    "report.fix.text": "Up to 5 critical or high findings from this report are fixed in up to 4 hours, as a pull request in the repository, followed by a re-check. €390, 2 slots per month.",
     "report.fix.cta": "Request the fix package",
+    "report.credit.title": "Credit towards the production check",
+    "report.credit.text": "The price of this report (€{amount}) counts in full towards the human production check until {date}. Give the code with the request.",
+    "report.credit.cta": "Request the production check with credit",
+    "report.poweredBy": "Checked with EDEL.TRAUD.AI",
+    "report.recheck.title": "Re-check",
+    "report.recheck.summary": "Compared with the report from {date}: {fixed} fixed, {open} still open, {added} new.",
+    "report.recheck.fixed": "Fixed:",
+    "report.recheck.added": "New:",
+    "report.recheck.incomplete": "This check was not complete, so anything missing is not counted as fixed.",
+    "jobs.recheck.subject": "Re-check for {host}",
+    "jobs.recheck.title": "Re-check for {host}",
+    "jobs.recheck.link": "Start the free re-check after fixing",
+    "jobs.recheck.terms": "Once per report, within 30 days. The result shows what is fixed, still open or new.",
     "jobs.watchOwnership.subject": "WatchDog for {host}: proof for the monthly deep check",
     "jobs.watchOwnership.title": "WatchDog for {host} is running – optionally with a monthly deep check",
     "jobs.watchOwnership.why": "From now on the WatchDog checks every week passively, i.e. the way a visitor sees the app. Once a month it can also check actively (e.g. database rules and login rate limits). That is only allowed for apps owned by the customer; a DNS record is enough as proof.",
     "jobs.watchOwnership.dns": "DNS TXT record",
     "jobs.watchOwnership.linkLabel": "Verify proof",
-    "jobs.watchOwnership.keep": "Keep the record while the WatchDog runs: it is rechecked silently before every monthly deep check. Without it, the weekly passive check continues."
+    "jobs.watchOwnership.keep": "Keep the record while the WatchDog runs: it is rechecked silently before every monthly deep check. Without it, the weekly passive check continues.",
+    "report.aicost.title": "What does a bot cost? AI cost check",
+    "report.aicost.text": "At least one AI function can be reached without login. The AI cost check tests whether a rate limit and an input limit apply, with up to 5 real mini requests per function, together with the deep check, for €49. Without a brake, 1,000 requests from a script can cost tens of euros depending on the model; without an input limit, many times more.",
+    "report.aicost.cta": "Deep check with AI cost check",
+    "plan.deep-ai": "Deep check with AI cost check"
   },
   "findings": {
     "secrets.server-key": {
@@ -226,6 +243,31 @@
       "title": "Browser calls {provider} directly",
       "explain": "The app talks to {provider} from the browser. Either a key sits in the client, or access is open enough for anyone to run up costs on the app's account.",
       "fix": "Route calls through your own server function that checks the login and limits requests per user."
+    },
+    "privacy.forms": {
+      "title": "{count} form(s) collect personal data",
+      "explain": "Forms on the checked pages ask for personal details: {fields}. Each detail needs a purpose, a legal basis and an entry in the privacy policy. This is a hint, not a legal assessment.",
+      "fix": "1. Ask only for what is really needed. 2. Name purpose and recipients in the privacy policy. 3. Set a retention period."
+    },
+    "privacy.forms-http": {
+      "title": "Form sends data unencrypted",
+      "explain": "A form with personal details or a password sends to an http address ({target}). Entries can be read in transit.",
+      "fix": "Switch the form target to https and redirect http requests to https."
+    },
+    "privacy.forms-external": {
+      "title": "Form sends data to third-party servers",
+      "explain": "A form with personal details or a password sends directly to: {list}. The data thus goes to these providers. This is a hint, not a legal assessment.",
+      "fix": "1. Check whether the provider is needed. 2. Sign a data processing agreement. 3. Name the provider in the privacy policy."
+    },
+    "privacy.llm-data-flow": {
+      "title": "Entries may go to AI providers outside the EU",
+      "explain": "The app has forms with personal details and calls {list} directly from the browser. Personal data can thus reach this provider outside the EU/EEA/Switzerland. Whether this actually happens cannot be told for sure from outside. This is a hint, not a legal assessment.",
+      "fix": "1. Check which entries go to the AI provider and remove personal data first. 2. Settle the data processing agreement and the basis for the third-country transfer. 3. Describe it in the privacy policy. 4. Use an EU region or an EU provider where possible."
+    },
+    "ai.prompt-injection-surface": {
+      "title": "AI answers may be shown as raw HTML",
+      "explain": "In the delivered code, text that looks like an AI answer is inserted into the page as HTML at {count} place(s) (e.g. dangerouslySetInnerHTML or innerHTML), with no visible sanitising. If manipulated text gets into the model (prompt injection), it can run as markup or script in the users' browser. Whether this really happens cannot be told for sure from outside.",
+      "fix": "Show AI answers as text, or sanitise them with a library such as DOMPurify before inserting; render Markdown only with a renderer that strips HTML by default."
     },
     "ai.browser-flag": {
       "title": "LLM SDK explicitly enabled in the browser",
@@ -716,6 +758,16 @@
       "title": "Page responds with delay (TBT {value})",
       "explain": "Long script tasks block the browser for {value} in total (good: up to {limit}). Clicks and input respond late during that time. Measured in a single lab load (desktop); real visitor values may differ.",
       "fix": "1. Split large scripts and load them later. 2. Avoid heavy work at start-up or move it to a web worker. 3. Review and reduce third-party scripts."
+    },
+    "ai.cost-no-rate-limit": {
+      "title": "AI function {name} without a cost brake",
+      "explain": "{count} requests in quick succession to the AI function {name} were all answered, without login and without a limit (no 429). Every request triggers a paid language model call. A script can run up large bills with the AI provider in a short time. Checked with real, minimal requests after consent.",
+      "fix": "1. Require login in the function (check the JWT, otherwise 401). 2. Limit requests per person and per IP, e.g. 20 per minute, answering 429. 3. Set a monthly spending limit and an alert with the AI provider."
+    },
+    "ai.cost-no-input-limit": {
+      "title": "AI function {name} does not limit input length",
+      "explain": "A request with {chars} characters to {name} was accepted. Without a length limit the app also pays for very long inputs, and a single request can cost many times as much.",
+      "fix": "1. Limit input length on the server (e.g. 2,000 characters), otherwise answer 413 or 400. 2. Set max_tokens for the answer. 3. Do not send an unlimited history (messages)."
     }
   }
 }

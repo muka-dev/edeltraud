@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de" data-lang="de"
+  data-title-de="EDEL.TRAUD.AI: Code prüfen, im Browser"
+  data-title-en="EDEL.TRAUD.AI: check code in the browser"
+  data-title-pt="EDEL.TRAUD.AI: verificar código no browser">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDEL.TRAUD.AI: Code prüfen, im Browser</title>
+  <meta name="description" content="Trau, schau, wem. Passiver Schnellcheck für KI-gebaute Web-Apps: Schlüssel im Frontend, Header, Supabase- und Firebase-Hinweise und mehr.">
+  <meta name="author" content="Markus Kosmal">
+  <meta name="theme-color" content="#12332E">
+  <meta name="robots" content="index,follow">
+  <!-- Link previews (LinkedIn, Slack, X, Mastodon …). Image: scripts/og/render.cjs -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EDEL.TRAUD.AI">
+  <meta property="og:url" content="https://scan.m-ko.de/code">
+  <meta property="og:title" content="EDEL.TRAUD.AI: Schnellcheck für KI-gebaute Apps">
+  <meta property="og:description" content="Trau, schau, wem. Kostenlose Ampel in unter 15 Sekunden: Schlüssel im Frontend, Sicherheits-Header, Hinweise auf Supabase und Firebase. Für Apps aus Lovable, Cursor, Bolt und Co.">
+  <meta property="og:image" content="https://scan.m-ko.de/og.png">
+  <meta property="og:image:secure_url" content="https://scan.m-ko.de/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="EDEL.TRAUD.AI – Trau, schau, wem. Schnellcheck für KI-gebaute Apps mit Ampel, kostenlos auf scan.m-ko.de">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="pt_PT">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EDEL.TRAUD.AI: Schnellcheck für KI-gebaute Apps">
+  <meta name="twitter:description" content="Trau, schau, wem. Kostenlose Ampel in unter 15 Sekunden für Apps aus Lovable, Cursor, Bolt und Co.">
+  <meta name="twitter:image" content="https://scan.m-ko.de/og.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/repo-core.js" defer></script>
+  <script src="assets/code.js" defer></script>
+  <script src="assets/lang.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="de">Zum Inhalt springen</span><span lang="pt">Saltar para o conteúdo</span></a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="./" aria-label="EDEL.TRAUD.AI">EDEL<i>.</i>TRAUD<i>.</i>AI</a>
+      <div class="lang" role="group" aria-label="Language / Sprache / Idioma">
+        <button type="button" data-set-lang="de" aria-pressed="true" title="Deutsch">DE</button>
+        <button type="button" data-set-lang="en" aria-pressed="false" title="English">EN</button>
+        <button type="button" data-set-lang="pt" aria-pressed="false" title="Português">PT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="hero__eyebrow"><span lang="de">Zweiter Eingang: Code statt Adresse</span><span lang="en">Second entrance: code instead of an address</span><span lang="pt">Segunda entrada: código em vez de endereço</span></p>
+        <h1><span lang="de">Code prüfen</span><span lang="en">Check code</span><span lang="pt">Verificar código</span></h1>
+        <p class="hero__intro">
+          <span lang="de">Projektordner oder ZIP-Export (z. B. aus Lovable, Bolt oder GitHub) wählen. Die Prüfung läuft vollständig in diesem Browser: Der Code wird nicht hochgeladen. Gesucht wird nach Schlüsseln, eingecheckten .env-Dateien, Supabase-Tabellen ohne Row Level Security, offenen Firebase-Regeln und KI-Antworten, die ungefiltert als HTML erscheinen. Kostenlos.</span>
+          <span lang="en">Pick the project folder or a ZIP export (e.g. from Lovable, Bolt or GitHub). The check runs entirely in this browser: the code is not uploaded. It looks for keys, committed .env files, Supabase tables without row level security, open Firebase rules and AI answers shown as raw HTML. Free.</span>
+          <span lang="pt">Escolher a pasta do projeto ou uma exportação ZIP (por exemplo do Lovable, Bolt ou GitHub). A verificação corre inteiramente neste browser: o código não é enviado. Procura chaves, ficheiros .env incluídos, tabelas Supabase sem row level security, regras Firebase abertas e respostas de IA mostradas como HTML sem filtro. Gratuita.</span>
+        </p>
+        <div class="console panel">
+          <p class="scan__row">
+            <label class="btn" for="pick-dir"><span lang="de">Ordner wählen</span><span lang="en">Pick folder</span><span lang="pt">Escolher pasta</span></label>
+            <input class="visually-hidden" id="pick-dir" type="file" webkitdirectory multiple>
+            <label class="btn btn--ghost" for="pick-zip"><span lang="de">ZIP wählen</span><span lang="en">Pick ZIP</span><span lang="pt">Escolher ZIP</span></label>
+            <input class="visually-hidden" id="pick-zip" type="file" accept=".zip,application/zip">
+          </p>
+          <p class="consent"><span lang="de">Nur eigener Code oder mit Erlaubnis. Gefundene Schlüssel werden nur gekürzt angezeigt.</span><span lang="en">Only your own code or with permission. Found keys are shown shortened only.</span><span lang="pt">Apenas código próprio ou com autorização. As chaves encontradas só são mostradas abreviadas.</span></p>
+          <div id="status" class="status" role="status" aria-live="polite" hidden><p id="status-text"></p></div>
+          <div id="error" class="notice" role="alert" hidden></div>
+        </div>
+        <p><a href="./"><span lang="de">Zurück zum Schnellcheck per Adresse</span><span lang="en">Back to the quick check by address</span><span lang="pt">Voltar à verificação por endereço</span></a></p>
+      </div>
+    </section>
+    <section id="result" class="result" aria-live="polite" hidden>
+      <div class="wrap" id="result-body"></div>
+    </section>
+    <noscript><div class="wrap"><p class="notice"><span lang="de">Die Prüfung braucht JavaScript.</span><span lang="en">The check needs JavaScript.</span><span lang="pt">A verificação precisa de JavaScript.</span></p></div></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>
+        <span lang="de">Ein Werkzeug von</span><span lang="en">A tool by</span><span lang="pt">Uma ferramenta de</span>
+        <a href="https://m-ko.de/">m-ko.de</a>
+      </p>
+      <ul>
+        <li><a href="https://github.com/muka-dev/edeltraud" rel="noopener"><span lang="de">Quellcode</span><span lang="en">Source code</span><span lang="pt">Código-fonte</span></a></li>
+        <li><a href="/v1/account"><span lang="de">Kundenbereich</span><span lang="en">Customer area</span><span lang="pt">Área de cliente</span></a></li>
+        <li><a href="https://m-ko.de/check/#check-sizes"><span lang="de">Preise</span><span lang="en">Pricing</span><span lang="pt">Preços</span></a></li>
+        <li><a href="https://m-ko.de/terms/#edel-traud-ai"><span lang="de">AGB und Widerruf</span><span lang="en">Terms and refunds</span><span lang="pt">Condições e reembolso</span></a></li>
+        <li><a href="https://m-ko.de/privacy/"><span lang="de">Datenschutz</span><span lang="en">Privacy</span><span lang="pt">Privacidade</span></a></li>
+        <li><a href="https://m-ko.de/imprint/"><span lang="de">Impressum</span><span lang="en">Imprint</span><span lang="pt">Aviso legal</span></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

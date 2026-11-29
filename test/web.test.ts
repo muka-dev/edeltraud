@@ -95,3 +95,13 @@ test('link preview: Open Graph tags with an absolute 1200x627 PNG that exists', 
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 627]);
 });
+
+test('test target list offers our three targets and three public ones, and a pick fills the URL', () => {
+  const hosts = [...html.matchAll(/data-target="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(hosts, ['target.m-ko.de', 'next.target.m-ko.de', 'clean.target.m-ko.de',
+    'testphp.vulnweb.com', 'demo.testfire.net', 'demo.owasp-juice.shop']);
+  const list = html.slice(html.indexOf('<details class="targets">'), html.indexOf('</details>'));
+  for (const l of ['de', 'en', 'pt']) assert.equal((list.match(new RegExp(`lang="${l}"`, 'g')) ?? []).length, 8, l);
+  assert.match(appJs, /closest\('\[data-target\]'\)/);
+  assert.match(appJs, /input\.value = pick\.getAttribute\('data-target'\)/);
+});

@@ -14,6 +14,12 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v7
+      # Test targets for test/testsite.test.ts, pinned: bump the ref on purpose when targets change.
+      - uses: actions/checkout@v7
+        with:
+          repository: muka-dev/target.m-ko.de
+          ref: 294ce260d1ed2633cb08f51a599d0b7e321e8505
+          path: .targets
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}

@@ -1,4 +1,6 @@
 // Small helpers shared by modules. Pure functions only.
+import type { NetInfo } from '../core/types.ts';
+import { registrableDomain } from './psl.ts';
 
 export interface PageData {
   url: string;
@@ -8,6 +10,8 @@ export interface PageData {
   setCookies: string[];
   html: string;
   redirects: string[];
+  /** Connection facts of the page request (live runs only). */
+  net?: NetInfo;
 }
 
 export interface BundleData {
@@ -26,10 +30,9 @@ export function lineOf(text: string, index: number): number {
   return line;
 }
 
-/** True if both hosts belong to the same site (same host or one is a subdomain of the other's parent). */
+/** True if both hosts belong to the same site (same registrable domain by the Public Suffix List). */
 export function sameSite(a: string, b: string): boolean {
-  const base = (h: string) => h.toLowerCase().split('.').slice(-2).join('.');
-  return a.toLowerCase() === b.toLowerCase() || base(a) === base(b);
+  return a.toLowerCase() === b.toLowerCase() || registrableDomain(a) === registrableDomain(b);
 }
 
 export function decodeJwtPayload(jwt: string): Record<string, unknown> | null {
