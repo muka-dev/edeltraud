@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { scan } from '../core/scan.ts';
 import { isLang } from '../i18n/index.ts';
 import { present, renderText } from '../report/present.ts';
@@ -11,6 +12,9 @@ Usage: edeltraud <url> [options]
        edeltraud ownership <host> [--account <id>]   token and instructions for the deep check
        edeltraud watch add <url> --email <addr> [--lang de]   start a weekly watch (private part)
        edeltraud watch list | watch run                  list subscriptions / run all due ones once
+       edeltraud study <list.txt> --out <dir> [--optout <file>] [--pause-ms 5000] [--deadline <date>]
+                                                    passive study, writes only counts (private part)
+       edeltraud credit <code>                           check a credit code for the production check (private part)
        edeltraud jobs run [--once]                       work on paid jobs (private part)
 
   --plan <name>     ampel (default), report, deep, watch
@@ -25,7 +29,7 @@ Usage: edeltraud <url> [options]
   --verbose         log module errors to stderr
 
 Environment: OWNERSHIP_SECRET (min. 16 characters) for ownership tokens;
-jobs: JOBS_DIR, OWNERSHIP_SECRET, PUBLIC_BASE_URL, MAIL_ADMIN, SMTP_URL, MAIL_FROM.
+jobs: JOBS_DIR, REPORTS_DIR, OWNERSHIP_SECRET, PUBLIC_BASE_URL, MAIL_ADMIN, SMTP_URL, MAIL_FROM.
 watch: WATCH_DIR, WATCH_SECRET, PUBLIC_BASE_URL, SMTP_URL, MAIL_FROM (MAIL_DRY_RUN=1 writes .eml files).
 `;
 
@@ -45,6 +49,10 @@ async function main(): Promise<number> {
       email: { type: 'string' },
       once: { type: 'boolean', default: false },
       account: { type: 'string', default: 'cli' },
+      out: { type: 'string' },
+      optout: { type: 'string' },
+      'pause-ms': { type: 'string', default: '5000' },
+      deadline: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -66,6 +74,14 @@ async function main(): Promise<number> {
     );
     return 0;
   }
+  if (positionals[0] === 'credit' && positionals[1]) {
+    const creditMod: string = '../jobs/credit.ts';
+    const { checkCredit } = await import(creditMod);
+    const r = checkCredit(ownershipSecret(), positionals[1]);
+    process.stdout.write(r.ok ? `valid: ${r.amountEur} EUR until ${r.validUntil}\n` : `invalid: ${r.reason}\n`);
+    return r.ok ? 0 : 1;
+  }
+  if (positionals[0] === 'study' && positionals[1]) return studyCommand(positionals[1], values);
   if (positionals[0] === 'watch') return watchCommand(positionals.slice(1), values);
   if (positionals[0] === 'jobs') return jobsCommand(positionals.slice(1), values);
   if (values.help || positionals.length !== 1) {
@@ -123,6 +139,37 @@ async function main(): Promise<number> {
 }
 
 /** The watch is private: loaded only when present. */
+async function studyCommand(list: string, values: { out?: string; optout?: string; 'pause-ms'?: string; deadline?: string; verbose?: boolean }): Promise<number> {
+  if (!values.out) {
+    process.stderr.write('study: --out <dir> is required\n');
+    return 2;
+  }
+  const { readFileSync, mkdirSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const studyMod: string = '../study/study.ts';
+  const { parseList, runStudy, renderNotice, securityTxtOf } = await import(studyMod);
+  const optOut = values.optout ? parseList(readFileSync(values.optout, 'utf8')) : [];
+  const { aggregate, notices } = await runStudy({
+    urls: parseList(readFileSync(list, 'utf8')),
+    optOut,
+    pauseMs: Number(values['pause-ms']),
+    scanOne: async (url: string) => {
+      const out = await scan({ url, plan: 'study' });
+      return { result: out.result, securityTxt: securityTxtOf(out.artifacts) };
+    },
+  });
+  mkdirSync(join(values.out, 'notices'), { recursive: true });
+  writeFileSync(join(values.out, 'aggregate.json'), JSON.stringify(aggregate, null, 2));
+  writeFileSync(join(values.out, 'notify.json'), JSON.stringify(notices, null, 2));
+  const deadline = values.deadline ?? new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
+  for (const n of notices) {
+    const m = renderNotice(n, { deadline, contact: 'studie@m-ko.de', methodUrl: 'https://m-ko.de/studie/' });
+    writeFileSync(join(values.out, 'notices', `${n.host}.txt`), `To: ${n.contacts.join(', ') || '(Impressum)'}\nSubject: ${m.subject}\n\n${m.text}\n`);
+  }
+  process.stderr.write(`study: ${aggregate.apps.scanned} scanned, ${aggregate.apps.failed} failed, ${aggregate.apps.optedOut} opted out, ${notices.length} notices\n`);
+  return 0;
+}
+
 async function watchCommand(args: string[], values: { email?: string; lang?: string; plan?: string; verbose?: boolean }): Promise<number> {
   const dir = process.env.WATCH_DIR ?? 'data/watch';
   const storeMod: string = '../watch/store.ts';
@@ -152,8 +199,11 @@ async function watchCommand(args: string[], values: { email?: string; lang?: str
     const smtpMod: string = '../watch/smtp.ts';
     const { runWatch } = await import(runnerMod);
     const { mailerFromEnv } = await import(smtpMod);
+    const agencyMod: string = '../watch/agency.ts';
+    const { AgencyStore } = await import(agencyMod);
     const summary = await runWatch({
       store,
+      agencies: new AgencyStore(dir),
       mailer: mailerFromEnv(),
       secret,
       baseUrl: process.env.PUBLIC_BASE_URL ?? 'https://scan.m-ko.de',
@@ -178,11 +228,20 @@ async function jobsCommand(args: string[], values: { once?: boolean; verbose?: b
   const { JobQueue } = await import(queueMod);
   const { runWorker } = await import(workerMod);
   const { mailerFromEnv } = await import(smtpMod);
+  const archiveMod: string = '../jobs/archive.ts';
+  const { ReportArchive } = await import(archiveMod);
+  const archive = new ReportArchive(process.env.REPORTS_DIR ?? join(dirname(process.env.JOBS_DIR ?? 'data/jobs'), 'reports'));
+  // Reports are kept 90 days (re-check, customer area); pruned at start and once a day.
+  const prune = () => archive.prune().catch((e: unknown) => console.error('report prune failed', e));
+  void prune();
+  const pruneTimer = setInterval(prune, 24 * 60 * 60_000);
+  pruneTimer.unref();
   const ac = new AbortController();
   for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => ac.abort());
   await runWorker(
     {
       queue: new JobQueue(process.env.JOBS_DIR ?? 'data/jobs'),
+      archive,
       mailer: mailerFromEnv(),
       ownershipSecret: ownershipSecret(),
       baseUrl: process.env.PUBLIC_BASE_URL ?? 'https://scan.m-ko.de',

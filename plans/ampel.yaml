@@ -2,12 +2,13 @@
 # Runs a few more analyzers than it shows, to count the locked findings.
 plan: ampel
 version: 1
-limits: { totalMs: 15000, requests: 12, browser: false }
+limits: { totalMs: 15000, requests: 14, browser: false }
 modules:
   - collect.page
   - collect.bundles: { maxBundles: 5, followLazyChunks: false }
   - collect.sourcemaps: { headOnly: true, maxMaps: 2 }
   - collect.tls: { legacyProtocols: false }
+  - collect.infra: { probeEncodings: "gzip,br" }
   - collect.legal
   - stack.detect
   - secrets.frontend
@@ -18,6 +19,9 @@ modules:
   - supabase.config
   - firebase.config
   - ai.client-llm-call
+  - ai.prompt-injection-surface
+  - privacy.forms
+  - privacy.llm-data-flow
   - privacy.legal-pages
   - privacy.third-party
   - deps.server

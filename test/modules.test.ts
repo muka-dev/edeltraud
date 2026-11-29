@@ -74,7 +74,7 @@ test('ampel plan does not follow lazy chunks (anthropic key only in report)', as
   const { result } = await runOn(vulnerableSite(), 'https://vibe.example.com/', 'ampel');
   assert.ok(!result.findings.some((f) => f.id === 'secrets.frontend/anthropic-key'));
   assert.ok(result.findings.some((f) => f.id === 'secrets.frontend/openai-key'));
-  assert.ok(result.requests <= 12);
+  assert.ok(result.requests <= 14);
 });
 
 test('clean site: green, no false positives from public keys', async () => {

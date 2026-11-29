@@ -119,6 +119,28 @@ export interface HttpRequest {
   followRedirects?: boolean;
 }
 
+/** What one live exchange showed about the connection. Absent in replays. */
+export interface NetInfo {
+  /** Address the socket was connected to, and its port. */
+  ip: string | null;
+  port: number | null;
+  /** HTTP version the server answered with, e.g. '1.1'. */
+  httpVersion: string;
+  /** The connection was reused: DNS, connect and TLS times are then null. */
+  reused: boolean;
+  dnsMs: number | null;
+  connectMs: number | null;
+  tlsMs: number | null;
+  /** Request sent until first response byte (headers). */
+  ttfbMs: number;
+  totalMs: number;
+  /** Bytes on the wire (body, after compression) and after decompression. */
+  wireBytes: number;
+  bodyBytes: number;
+  /** content-encoding of the answer. */
+  encoding: string | null;
+}
+
 export interface HttpResponse {
   url: string;
   /** Final URL after redirects. */
@@ -130,17 +152,20 @@ export interface HttpResponse {
   body: string;
   truncated: boolean;
   redirects: string[];
+  /** Connection facts of the last hop (live runs only). */
+  net?: NetInfo;
 }
 
 export interface Http {
   fetch(req: HttpRequest): Promise<HttpResponse>;
 }
 
-export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'CAA';
+export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'CAA' | 'NS' | 'SOA' | 'PTR';
 
 /**
  * DNS lookups for collectors. Answers are normalised strings:
- * MX 'priority host', TXT chunks joined, CAA 'flags tag "value"'.
+ * MX 'priority host', TXT chunks joined, CAA 'flags tag "value"', SOA 'mname rname serial refresh retry expire minimum'.
+ * PTR takes an IP address as name (reverse lookup).
  * No data / no such name gives []; other failures (timeout, SERVFAIL) throw.
  */
 export interface Dns {
@@ -164,6 +189,12 @@ export interface TlsInfo {
   altNames: string[];
   /** Legacy protocols accepted by the server: true/false, null = not tested or inconclusive. */
   legacy: { 'TLSv1': boolean | null; 'TLSv1.1': boolean | null };
+  /** Application protocol the server picked via ALPN ('h2', 'http/1.1'); null if none. */
+  alpn?: string | null;
+  cipher?: string | null;
+  /** TCP connect and handshake time in ms (live runs only). */
+  connectMs?: number | null;
+  handshakeMs?: number | null;
 }
 
 export interface TlsInspector {

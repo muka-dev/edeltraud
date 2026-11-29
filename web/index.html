@@ -52,7 +52,9 @@
 
   <main id="main">
     <section class="hero">
-      <div class="wrap">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <p class="hero__eyebrow"><span lang="de">Sicherheits-Cockpit für KI-gebaute Apps</span><span lang="en">Security cockpit for AI-built apps</span><span lang="pt">Cockpit de segurança para apps feitas com IA</span></p>
         <h1>EDEL.TRAUD.AI</h1>
         <p class="claim"><span lang="de">Trau, schau, wem.</span><span lang="en">Look before you trust.</span><span lang="pt">Veja em quem confia.</span></p>
         <p class="hero__intro">
@@ -61,18 +63,37 @@
           <span lang="pt">Verificação rápida e passiva para apps web feitas com IA: chaves no frontend, cabeçalhos de segurança, indícios de dados Supabase ou Firebase abertos e mais. Gratuita, sem registo.</span>
         </p>
 
+          <ul class="chips-inline">
+            <li>Lovable</li><li>Bolt</li><li>Cursor</li><li>v0</li><li>Replit</li><li>Supabase</li><li>Firebase</li>
+          </ul>
+        </div>
+        <div class="console panel">
+          <div class="console__bar" aria-hidden="true"><i></i><i></i><i></i><span class="panel__label">scan://ampel</span></div>
         <form id="scan-form" class="scan" novalidate>
           <label for="url" class="scan__label"><span lang="de">Adresse der App</span><span lang="en">Address of the app</span><span lang="pt">Endereço da app</span></label>
           <div class="scan__row">
             <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="example.com" aria-describedby="consent" required>
             <button id="go" class="btn" type="submit"><span lang="de">Prüfen</span><span lang="en">Check</span><span lang="pt">Verificar</span></button>
           </div>
+          <details class="targets">
+            <summary><span lang="de">Legitime Testziele</span><span lang="en">Legitimate test targets</span><span lang="pt">Alvos de teste legítimos</span></summary>
+            <p class="targets__note"><span lang="de">Zum Testen freigegeben. Bei fremden Zielen läuft nur die passive Ampel.</span><span lang="en">Approved for testing. Third-party targets only get the passive light.</span><span lang="pt">Liberados para testes. Em alvos de terceiros corre apenas o semáforo passivo.</span></p>
+            <ul class="targets__list">
+              <li><button type="button" class="targets__pick" data-target="target.m-ko.de"><code>target.m-ko.de</code> <small><span lang="de">eigene Test-App mit vielen Funden</span><span lang="en">own test app with many findings</span><span lang="pt">app de teste própria com muitos achados</span></small></button></li>
+              <li><button type="button" class="targets__pick" data-target="next.target.m-ko.de"><code>next.target.m-ko.de</code> <small><span lang="de">eigene Test-App, Next.js-Stil</span><span lang="en">own test app, Next.js style</span><span lang="pt">app de teste própria, estilo Next.js</span></small></button></li>
+              <li><button type="button" class="targets__pick" data-target="clean.target.m-ko.de"><code>clean.target.m-ko.de</code> <small><span lang="de">eigene Test-App ohne Funde</span><span lang="en">own test app without findings</span><span lang="pt">app de teste própria sem achados</span></small></button></li>
+              <li><button type="button" class="targets__pick" data-target="testphp.vulnweb.com"><code>testphp.vulnweb.com</code> <small><span lang="de">Acunetix, absichtlich verwundbar</span><span lang="en">Acunetix, intentionally vulnerable</span><span lang="pt">Acunetix, intencionalmente vulnerável</span></small></button></li>
+              <li><button type="button" class="targets__pick" data-target="demo.testfire.net"><code>demo.testfire.net</code> <small><span lang="de">Altoro Mutual, Demo-Bank von IBM/HCL</span><span lang="en">Altoro Mutual, demo bank by IBM/HCL</span><span lang="pt">Altoro Mutual, banco de demonstração da IBM/HCL</span></small></button></li>
+              <li><button type="button" class="targets__pick" data-target="demo.owasp-juice.shop"><code>demo.owasp-juice.shop</code> <small><span lang="de">OWASP Juice Shop, offizielle Demo</span><span lang="en">OWASP Juice Shop, official demo</span><span lang="pt">OWASP Juice Shop, demo oficial</span></small></button></li>
+            </ul>
+          </details>
           <p id="consent" class="consent">
             <span lang="de">Nur für eigene Apps oder mit Erlaubnis der Betreiber. Gelesen wird nur, was öffentlich ausgeliefert wird; es wird nichts angegriffen.</span>
             <span lang="en">Only for your own apps or with the operator's permission. Only publicly delivered content is read; nothing is attacked.</span>
             <span lang="pt">Apenas para apps próprias ou com a permissão de quem as opera. Só é lido o que é entregue publicamente; nada é atacado.</span>
           </p>
         </form>
+        <p class="oss"><a href="/code"><span lang="de">Code statt Adresse prüfen: Ordner oder ZIP, nur im Browser</span><span lang="en">Check code instead of an address: folder or ZIP, in the browser only</span><span lang="pt">Verificar código em vez de endereço: pasta ou ZIP, só no browser</span></a></p>
         <p class="oss">
           <span lang="de">Der Prüfkern ist quelloffen (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">Quellcode auf GitHub</a>.</span>
           <span lang="en">The checking core is open source (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">source code on GitHub</a>.</span>
@@ -84,6 +105,7 @@
           <progress id="status-bar" max="100" value="0" hidden></progress>
         </div>
         <div id="error" class="notice" role="alert" hidden></div>
+        </div>
       </div>
     </section>
 
@@ -108,6 +130,9 @@
       </p>
       <ul>
         <li><a href="https://github.com/muka-dev/edeltraud" rel="noopener"><span lang="de">Quellcode</span><span lang="en">Source code</span><span lang="pt">Código-fonte</span></a></li>
+        <li><a href="/v1/account"><span lang="de">Kundenbereich</span><span lang="en">Customer area</span><span lang="pt">Área de cliente</span></a></li>
+        <li><a href="https://m-ko.de/check/#check-sizes"><span lang="de">Preise</span><span lang="en">Pricing</span><span lang="pt">Preços</span></a></li>
+        <li><a href="https://m-ko.de/terms/#edel-traud-ai"><span lang="de">AGB und Widerruf</span><span lang="en">Terms and refunds</span><span lang="pt">Condições e reembolso</span></a></li>
         <li><a href="https://m-ko.de/privacy/"><span lang="de">Datenschutz</span><span lang="en">Privacy</span><span lang="pt">Privacidade</span></a></li>
         <li><a href="https://m-ko.de/imprint/"><span lang="de">Impressum</span><span lang="en">Imprint</span><span lang="pt">Aviso legal</span></a></li>
       </ul>

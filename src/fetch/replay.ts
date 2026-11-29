@@ -1,4 +1,4 @@
-import type { Http, HttpRequest, HttpResponse } from '../core/types.ts';
+import type { Http, HttpRequest, HttpResponse, NetInfo } from '../core/types.ts';
 
 export interface FixtureResponse {
   status?: number;
@@ -7,6 +7,12 @@ export interface FixtureResponse {
   body?: string;
   /** Redirect target; status defaults to 301. */
   redirect?: string;
+  /** Answers per call to this URL, in order; the last one repeats (for rate-limit tests). */
+  /** Encodings the server answers with when a request asks for exactly one of them (accept-encoding). */
+  encodings?: string[];
+  /** Connection facts to report, as a live run would. */
+  net?: NetInfo;
+  sequence?: Omit<FixtureResponse, 'sequence'>[];
 }
 
 /**
@@ -18,6 +24,7 @@ export class ReplayHttp implements Http {
   /** Every request as the module sent it (method, headers, body). */
   readonly requests: HttpRequest[] = [];
   private site: Record<string, FixtureResponse>;
+  private calls = new Map<string, number>();
   constructor(site: Record<string, FixtureResponse>) {
     this.site = site;
   }
@@ -28,7 +35,12 @@ export class ReplayHttp implements Http {
     let url = req.url;
     for (let hop = 0; hop <= 5; hop++) {
       this.log.push(`${req.method ?? 'GET'} ${url}`);
-      const f = this.site[url];
+      let f = this.site[url];
+      if (f?.sequence?.length) {
+        const n = this.calls.get(url) ?? 0;
+        this.calls.set(url, n + 1);
+        f = f.sequence[Math.min(n, f.sequence.length - 1)];
+      }
       if (f?.redirect && req.followRedirects !== false) {
         redirects.push(url);
         url = new URL(f.redirect, url).toString();
@@ -36,6 +48,8 @@ export class ReplayHttp implements Http {
       }
       const headers = Object.fromEntries(Object.entries(f?.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
       if (f?.redirect) headers['location'] = f.redirect;
+      const asked = req.headers?.['accept-encoding'];
+      if (asked && f?.encodings?.includes(asked)) headers['content-encoding'] = asked;
       const body = req.method === 'HEAD' ? '' : (f?.body ?? (f ? '' : 'Not found'));
       const max = req.maxBytes ?? Infinity;
       return {
@@ -47,6 +61,7 @@ export class ReplayHttp implements Http {
         body: body.length > max ? body.slice(0, max) : body,
         truncated: body.length > max,
         redirects,
+        ...(f?.net ? { net: f.net } : {}),
       };
     }
     throw new Error('too many redirects');

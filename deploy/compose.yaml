@@ -28,6 +28,26 @@ services:
       proxy:                               # Caddy's Docker network; declared here so every recreate keeps it
         aliases: [edeltraud-api]           # Caddyfile: reverse_proxy edeltraud-api:8787
 
+  # Test targets for the scanner (target.m-ko.de, next./clean.target.m-ko.de), fake data only.
+  # Source: github.com/muka-dev/target.m-ko.de (public). Built straight from its main branch.
+  targets:
+    build:
+      context: https://github.com/muka-dev/target.m-ko.de.git#main
+    image: edeltraud-targets
+    restart: unless-stopped
+    environment:
+      BASE_DOMAIN: target.m-ko.de
+    ports:
+      - "127.0.0.1:8788:8080"             # only for Caddy on the host; Caddy in Docker uses the alias
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 32
+    networks:
+      proxy:
+        aliases: [edeltraud-targets]      # Caddyfile: reverse_proxy edeltraud-targets:8080
+
   # Weekly watch: runs once and exits. Started by a systemd timer or cron, see deploy/README.md.
   watch:
     profiles: [watch]

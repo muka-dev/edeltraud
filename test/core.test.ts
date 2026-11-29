@@ -81,3 +81,19 @@ test('module ids are unique and manifests well-formed', () => {
     if (x.manifest.kind === 'analyzer') assert.equal(x.manifest.mode, 'passive', `${x.manifest.id}: analyzers are passive`);
   }
 });
+
+test('missing inputs: absent on the site stays complete, failed producer makes the run incomplete', async () => {
+  const { runPlan } = await import('../src/core/processor.ts');
+  const { ReplayHttp } = await import('../src/fetch/replay.ts');
+  const run = (http: import('../src/core/types.ts').Http) =>
+    runPlan({ plan: loadPlan('ampel'), target: { url: 'https://static.test/', host: 'static.test', ownershipVerified: false }, registry: createRegistry(), http });
+  // A static page without JavaScript: bundle-based checks have nothing to do.
+  const page = '<!doctype html><html lang="en"><head><title>Static</title></head><body><h1>Static</h1></body></html>';
+  const ok = await run(new ReplayHttp({ 'https://static.test/': { headers: { 'content-type': 'text/html' }, body: page } }));
+  assert.ok(ok.result.notChecked.some((n) => n.module === 'sourcemaps.exposed' && n.reason === 'condition'));
+  assert.ok(!ok.result.notChecked.some((n) => n.reason === 'dependency'));
+  // The page cannot be fetched: everything downstream depends on a failed producer.
+  const down = await run({ fetch: () => Promise.reject(new Error('ECONNREFUSED')) });
+  assert.equal(down.result.complete, false);
+  assert.equal(down.result.verdict.light, 'unknown');
+});

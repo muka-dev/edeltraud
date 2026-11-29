@@ -1,0 +1,73 @@
+# Deep check plus the paid KI-Kostencheck (ai.cost-guard): only with ownership and the customer's consent at checkout.
+plan: deep-ai
+version: 1
+limits: { totalMs: 330000, requests: 830, browser: true }
+modules:
+  - collect.page
+  - collect.bundles: { maxBundles: 120, followLazyChunks: true }
+  - collect.sourcemaps: { headOnly: false, maxMaps: 40 }
+  - collect.tls
+  - collect.render: { waitMs: 4000, maxRequests: 300, audit: true }
+  - collect.dns
+  - collect.infra
+  - collect.legal
+  - collect.wellknown
+  - collect.crawl: { maxPages: 10 }
+  - collect.errorpages
+  - stack.detect
+  - secrets.frontend
+  - deps.vulnerable
+  - build.dev-mode
+  - errors.verbose
+  - privacy.legal-pages
+  - ops.errors-console
+  - a11y.basics
+  - a11y.statement
+  - seo.basics
+  - ops.404
+  - a11y.axe
+  - perf.weight
+  - perf.vitals
+  - mixed.content
+  - sri.missing
+  - privacy.third-party
+  - privacy.google-fonts
+  - privacy.consent-before-tracking
+  - deps.server
+  - next.data-leak
+  - ai.system-prompt-exposed
+  - headers.security
+  - headers.csp-quality
+  - cookies.flags
+  - tls.basics
+  - dns.mail
+  - dns.dangling
+  - wellknown.securitytxt
+  - wellknown.robots-hints
+  - stack.generator
+  - endpoints.discovered
+  - auth.client-only
+  - api.unauth: { maxEndpoints: 20 }
+  - ai.edge-function-open: { maxFunctions: 5 }
+  - ai.cost-guard: { maxFunctions: 5, pauseMs: 200 }
+  - auth.enumeration
+  - ratelimit.auth: { maxAttempts: 10, pauseMs: 300 }
+  - cors.policy: { maxEndpoints: 5 }
+  - sourcemaps.exposed
+  - supabase.config
+  - firebase.config
+  - supabase.auth-settings
+  - supabase.rls-read: { maxTables: 25 }
+  - supabase.rpc-exposed
+  - supabase.storage-public
+  - firebase.rtdb-open
+  - firebase.firestore-open: { maxCollections: 10 }
+  - firebase.storage-open
+  - paths.sensitive
+  - ai.client-llm-call
+  - ai.prompt-injection-surface
+  - privacy.forms
+  - privacy.llm-data-flow
+presentation:
+  showFindings: all
+  fixPrompts: true

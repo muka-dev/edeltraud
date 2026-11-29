@@ -1,3 +1,4 @@
+import { trackerFromEnv, type Track } from './track.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { scan } from '../core/scan.ts';
@@ -24,11 +25,15 @@ export interface WatchHooks {
 
 /** Paid part (private, injected): checkout, Paddle webhook, ownership confirmation for the deep check. */
 export interface CommerceHooks {
-  checkout(input: { url: string; product: string; lang: string; email?: string }): Promise<{ checkoutUrl: string }>;
+  checkout(input: { url: string; product: string; lang: string; email?: string; addons?: string[]; consent?: boolean }): Promise<{ checkoutUrl: string }>;
   /** Returns the HTTP status for Paddle: 200 handled or duplicate, 400 bad signature/payload, 500 retry later. */
   webhook(rawBody: Buffer, signature: string | undefined): Promise<number>;
   /** GET shows a confirmation page, POST runs the ownership check. Returns status + HTML. */
   ownership(method: 'GET' | 'POST', jobId: string, sig: string): Promise<{ status: number; html: string }>;
+  /** Free re-check of a report: GET shows a confirmation page, POST queues it. */
+  recheck?(method: 'GET' | 'POST', reportId: string, sig: string): Promise<{ status: number; html: string }>;
+  /** Customer area: sign-in link, reports, WatchDog settings. */
+  account?(r: { method: string; path: string; query: URLSearchParams; form: URLSearchParams }): Promise<{ status: number; html?: string; redirect?: string; download?: { name: string; body: string } }>;
 }
 
 export interface ApiOptions {
@@ -51,6 +56,8 @@ export interface ApiOptions {
   /** Watch subscriptions (private part, injected): enables /v1/watch/unsubscribe. */
   watch?: WatchHooks;
   commerce?: CommerceHooks;
+  /** Conversion events (Umami), see track.ts. */
+  track?: Track;
   /** Public Paddle settings for the payment page (client-side token is meant to be public). */
   payConfig?: { clientToken: string; environment: 'sandbox' | 'production' };
   /** Directory with the static Ampel page; default web/ next to src/. null: no page. */
@@ -121,18 +128,47 @@ export function createApi(opts: ApiOptions = {}) {
         const status = await opts.commerce.webhook(raw, req.headers['paddle-signature'] as string | undefined);
         return send(res, status, { ok: status < 300 });
       }
-      if (opts.commerce && (req.url ?? '').startsWith('/v1/ownership/check')) {
+      if (opts.commerce?.account && /^\/v1\/account(\/(login|report|watch|portal|agency|logo))?(\?|$)/.test(req.url ?? '')) {
+        if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
+        const u = new URL(req.url ?? '/', 'http://x');
+        let form: URLSearchParams;
+        if (req.method === 'POST' && u.pathname === '/v1/account/logo') {
+          // Logo upload of the agency plan: one file, multipart, passed on as type + base64.
+          form = new URLSearchParams();
+          try {
+            const raw = await readRaw(req, 300 * 1024);
+            const fd = await new Request('http://x/', { method: 'POST', headers: { 'content-type': String(req.headers['content-type'] ?? '') }, body: new Uint8Array(raw) }).formData();
+            const f = fd.get('logo');
+            if (f && typeof f !== 'string') form = new URLSearchParams({ logo_type: f.type, logo_b64: Buffer.from(await f.arrayBuffer()).toString('base64') });
+          } catch { /* empty form: the account answers with 400 */ }
+        } else form = new URLSearchParams(req.method === 'POST' ? (await readRaw(req, 4096)).toString('utf8') : '');
+        const out = await opts.commerce.account({ method: req.method, path: u.pathname, query: u.searchParams, form });
+        const base = { 'referrer-policy': 'no-referrer', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
+        if (out.redirect) {
+          res.writeHead(out.status, { ...base, location: out.redirect });
+          return void res.end();
+        }
+        if (out.download) {
+          res.writeHead(200, { ...base, 'content-type': 'text/html; charset=utf-8', 'content-disposition': `attachment; filename="${out.download.name.replace(/[^a-zA-Z0-9.-]/g, '-')}"`, 'x-content-type-options': 'nosniff' });
+          return void res.end(out.download.body);
+        }
+        res.writeHead(out.status, { ...base, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'" });
+        return void res.end(out.html ?? '');
+      }
+      const linkRoute = (req.url ?? '').startsWith('/v1/ownership/check') ? 'ownership' : (req.url ?? '').startsWith('/v1/recheck') && opts.commerce?.recheck ? 'recheck' : null;
+      if (opts.commerce && linkRoute) {
         if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
         const u = new URL(req.url ?? '/', 'http://x');
         if (req.method === 'POST') for await (const _ of req) { /* drain */ }
-        const out = await opts.commerce.ownership(req.method, u.searchParams.get('job') ?? '', u.searchParams.get('sig') ?? '');
+        const args = [req.method, u.searchParams.get('job') ?? '', u.searchParams.get('sig') ?? ''] as const;
+        const out = linkRoute === 'recheck' ? await opts.commerce.recheck!(...args) : await opts.commerce.ownership(...args);
         res.writeHead(out.status, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', 'cache-control': 'no-store' });
         return void res.end(out.html);
       }
       if (opts.commerce && req.method === 'POST' && req.url === '/v1/checkout') {
         const body = await readJson(req, 4096);
         if (typeof body.url !== 'string' || body.url.length > 2048) return send(res, 400, { error: 'invalid_url' });
-        if (typeof body.product !== 'string' || !/^(report|deep|watchdog|watchdog-y)$/.test(body.product)) return send(res, 400, { error: 'invalid_product' });
+        if (typeof body.product !== 'string' || !/^(report|deep|watchdog|watchdog-y|agency)$/.test(body.product)) return send(res, 400, { error: 'invalid_product' });
         let target: URL;
         try {
           target = normaliseTarget(body.url);
@@ -153,7 +189,10 @@ export function createApi(opts: ApiOptions = {}) {
           product: body.product,
           lang: isLang(body.lang) ? body.lang : 'de',
           ...(email ? { email } : {}),
+          ...(Array.isArray(body.addons) ? { addons: body.addons.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) } : {}),
+          ...(body.consent === true ? { consent: true } : {}),
         });
+        opts.track?.('checkout', { product: body.product });
         return send(res, 200, { checkoutUrl });
       }
       if ((req.method === 'GET' || req.method === 'HEAD') && webDir) return serveStatic(res, webDir, req.url ?? '/', req.method === 'HEAD');
@@ -199,7 +238,9 @@ export function createApi(opts: ApiOptions = {}) {
         }
         cache.set(key, result);
       }
-      return send(res, 200, { ...present(result, plan, lang), cached });
+      const shown = present(result, plan, lang);
+      opts.track?.('scan', { light: shown.light, cached });
+      return send(res, 200, { ...shown, cached });
     } catch (e) {
       if (e instanceof BlockedTargetError) return send(res, 400, { error: 'blocked_target' });
       if (e instanceof BadRequest) return send(res, 400, { error: e.message });
@@ -272,7 +313,7 @@ const PAY_CSP = PAGE_CSP.replace("script-src 'self'", "script-src 'self' https:/
 
 async function serveStatic(res: ServerResponse, dir: string, url: string, headOnly = false): Promise<void> {
   const path = decodeURIComponent(url.split(/[?#]/)[0]!);
-  const rel = path === '/' ? 'index.html' : path === '/pay' ? 'pay.html' : path.replace(/^\/+/, '');
+  const rel = path === '/' ? 'index.html' : path === '/pay' ? 'pay.html' : path === '/code' ? 'code.html' : path.replace(/^\/+/, '');
   const file = normalize(dir + sep + rel);
   const type = TYPES[extname(file)];
   if (!file.startsWith(normalize(dir + sep)) || rel.includes('\0') || !type || /(^|\/)\./.test(rel)) {
@@ -288,7 +329,7 @@ async function serveStatic(res: ServerResponse, dir: string, url: string, headOn
     'content-type': type,
     'content-security-policy': rel === 'pay.html' ? PAY_CSP : PAGE_CSP,
     'referrer-policy': 'no-referrer',
-    'permissions-policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
     'strict-transport-security': 'max-age=63072000; includeSubDomains',
     'cross-origin-opener-policy': 'same-origin',
     'x-frame-options': 'DENY',
@@ -388,6 +429,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       console.warn(`job health check disabled: ${e instanceof Error ? e.message : e}`);
     }
   }
+  const track = trackerFromEnv(process.env);
   createApi({
     ...(origins ? { origins } : {}),
     ...(health ? { health } : {}),
@@ -397,6 +439,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       ? { payConfig: { clientToken: process.env.PADDLE_CLIENT_TOKEN, environment: process.env.PADDLE_ENV === 'production' ? 'production' as const : 'sandbox' as const } }
       : {}),
     ...(blockedDomains ? { blockedDomains } : {}),
+    ...(track ? { track } : {}),
     // A fixed secret keeps challenges valid across restarts; without it each process makes its own.
     pow: { ...(process.env.POW_SECRET ? { secret: process.env.POW_SECRET } : {}), difficulty: Number(process.env.POW_DIFFICULTY ?? 16) },
     trustProxy: process.env.TRUST_PROXY === '1',

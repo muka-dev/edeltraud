@@ -138,6 +138,11 @@ location / {
 }
 ```
 
+Testziele `target.m-ko.de`, `next.target.m-ko.de`, `clean.target.m-ko.de` (absichtlich verwundbar,
+nur Fake-Daten, Repo `muka-dev/target.m-ko.de`): im Caddyfile
+`target.m-ko.de, next.target.m-ko.de, clean.target.m-ko.de { reverse_proxy edeltraud-targets:8080 }`
+(Caddy auf dem Host: `127.0.0.1:8788`). Header dort **nicht** härten, sonst fehlen die Befunde.
+
 Sicherheits-Header (CSP usw.) setzt die API selbst; der Proxy soll sie nicht
 überschreiben.
 

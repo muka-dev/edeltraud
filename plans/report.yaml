@@ -9,6 +9,7 @@ modules:
   - collect.tls
   - collect.render: { waitMs: 4000, maxRequests: 300, audit: true }
   - collect.dns
+  - collect.infra
   - collect.legal
   - collect.wellknown
   - collect.crawl: { maxPages: 5 }
@@ -51,6 +52,9 @@ modules:
   - firebase.config
   - supabase.auth-settings
   - ai.client-llm-call
+  - ai.prompt-injection-surface
+  - privacy.forms
+  - privacy.llm-data-flow
 presentation:
   showFindings: all
   fixPrompts: true

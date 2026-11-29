@@ -32,6 +32,7 @@ export class LiveTls implements TlsInspector {
 
   private handshake(host: string, port: number, extra: tls.ConnectionOptions = {}): Promise<Handshake> {
     return new Promise((resolve) => {
+      const t0 = performance.now();
       let settled = false;
       const done = (r: Handshake) => {
         if (settled) return;
@@ -40,6 +41,7 @@ export class LiveTls implements TlsInspector {
         resolve(r);
       };
       const socket = tls.connect({
+        ALPNProtocols: ['h2', 'http/1.1'],
         host,
         port,
         servername: host,
@@ -48,7 +50,8 @@ export class LiveTls implements TlsInspector {
         timeout: this.timeoutMs,
         ...extra,
       });
-      socket.once('secureConnect', () => done({ ok: true, socket }));
+      socket.once('connect', () => { (socket as tls.TLSSocket & { _tcpMs?: number })._tcpMs = Math.round(performance.now() - t0); });
+      socket.once('secureConnect', () => { (socket as tls.TLSSocket & { _totalMs?: number })._totalMs = Math.round(performance.now() - t0); done({ ok: true, socket }); });
       socket.once('timeout', () => done({ ok: false, kind: 'network', error: Object.assign(new Error('TLS handshake timeout'), { code: 'ETIMEDOUT' }) }));
       socket.once('error', (e: NodeJS.ErrnoException) => done({ ok: false, kind: isAlert(e) ? 'alert' : 'network', error: e }));
       socket.once('close', () => done({ ok: false, kind: 'network', error: new Error('connection closed') }));
@@ -98,6 +101,13 @@ export class LiveTls implements TlsInspector {
         subject: has ? (Array.isArray(subjCn) ? subjCn[0] ?? null : subjCn ?? null) : null,
         altNames,
         legacy: { 'TLSv1': null, 'TLSv1.1': null },
+        alpn: socket.alpnProtocol || null,
+        cipher: socket.getCipher()?.name ?? null,
+        connectMs: (socket as tls.TLSSocket & { _tcpMs?: number })._tcpMs ?? null,
+        handshakeMs: (() => {
+          const x = socket as tls.TLSSocket & { _tcpMs?: number; _totalMs?: number };
+          return x._totalMs !== undefined && x._tcpMs !== undefined ? Math.max(0, x._totalMs - x._tcpMs) : null;
+        })(),
       };
     } finally {
       socket.destroy();
