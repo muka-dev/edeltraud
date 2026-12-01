@@ -120,3 +120,11 @@ test('dns.dangling: healthy CNAME with A record, unknown target, failed A query 
   const none = await run(base());
   assert.deepEqual(ids(none, 'dns.dangling'), []);
 });
+
+test('paths: open Prometheus metrics, Spring Actuator env and phpMyAdmin are found, HTML fallbacks are not', async () => {
+  const site = base();
+  site[O + '/metrics'] = { headers: { 'content-type': 'text/plain' }, body: '# HELP http_requests_total Total\n# TYPE http_requests_total counter\n' };
+  site[O + '/actuator/env'] = { headers: { 'content-type': 'application/json' }, body: '{"activeProfiles":[],"propertySources":[]}' };
+  site[O + '/phpmyadmin/'] = html('<html><head><title>phpMyAdmin</title></head><body>login</body></html>');
+  assert.deepEqual(ids(await run(site), 'paths.sensitive'), ['info-exposed:/actuator/env', 'info-exposed:/metrics', 'info-exposed:/phpmyadmin/']);
+});
