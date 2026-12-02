@@ -17,7 +17,7 @@ interface Candidate {
 const get = (path: string, kind: Kind, maxBytes = 2048): Candidate => ({ path, method: 'GET', kind, maxBytes });
 const head = (path: string): Candidate => ({ path, method: 'HEAD', kind: 'backup', maxBytes: 0 });
 
-/** 19 candidates + 1 baseline = 20 requests. Read only: GET with a capped body, or HEAD. */
+/** 22 candidates + 1 baseline = 23 requests. Read only: GET with a capped body, or HEAD. */
 export const CANDIDATES: readonly Candidate[] = [
   get('/.env', 'env'),
   get('/.env.local', 'env'),
@@ -37,6 +37,10 @@ export const CANDIDATES: readonly Candidate[] = [
   get('/docker-compose.yml', 'info'),
   get('/firebase.json', 'info'),
   get('/.npmrc', 'env'),
+  // Monitoring and admin panels that are often left open on the internet.
+  get('/metrics', 'info'),
+  get('/actuator/env', 'info'),
+  get('/phpmyadmin/', 'info'),
   // /admin needs a bit more of the HTML to see whether a password field exists.
   get('/admin', 'admin', 16384),
 ];
@@ -107,6 +111,12 @@ function classify(c: Candidate, res: HttpResponse): Hit | null {
   switch (p) {
     case '/phpinfo.php':
       return /phpinfo\(\)|PHP Version/.test(body) ? info('phpinfo') : null;
+    case '/metrics':
+      return !looksLikeHtml(body) && /^# (HELP|TYPE) \w+/m.test(body) ? info('Prometheus metrics') : null;
+    case '/actuator/env':
+      return !looksLikeHtml(body) && body.trim().startsWith('{') && /"(propertySources|activeProfiles)"/.test(body) ? info('Spring Actuator env') : null;
+    case '/phpmyadmin/':
+      return /<title>[^<]*phpMyAdmin/i.test(body) ? info('phpMyAdmin') : null;
     case '/server-status':
       return /Apache Server Status/i.test(body) ? info('Apache Server Status') : null;
     case '/.DS_Store':
@@ -152,7 +162,7 @@ export const pathsSensitive: CheckModule = {
     uses: [],
     provides: [],
     params: {},
-    budget: { requests: 20 },
+    budget: { requests: 23 },
   },
   async run(ctx) {
     const m = pathsSensitive.manifest;
