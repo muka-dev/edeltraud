@@ -1,3 +1,5 @@
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/logo.svg"><img src="web/logo-light.svg" alt="EDEL.TRAUD.AI" width="420"></picture></p>
+
 # EDEL.TRAUD.AI
 
 [![CI](https://github.com/muka-dev/edeltraud/actions/workflows/ci.yml/badge.svg)](https://github.com/muka-dev/edeltraud/actions/workflows/ci.yml)
