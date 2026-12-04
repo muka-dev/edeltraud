@@ -18,6 +18,9 @@ wurden. Eigenständige Komponente (CLI, Bibliothek, HTTP-API), die unter
 Ein Ergebnis ohne Befunde heißt nur: Diese Prüfungen haben nichts gefunden.
 Es ist kein Zertifikat und keine Garantie.
 
+
+**Agent-Konfig:** Mit Inhaberschaftsnachweis (Tiefenprüfung, WatchDog) prüft Edeltraud auch öffentlich abrufbare Konfigurationsdateien von KI-Agenten (`.claude/settings.json`, `.mcp.json`, `CLAUDE.md` u. a.) mit [cfgaudit](https://github.com/cfgaudit/cfgaudit) (Apache-2.0, siehe `NOTICE`). Die Ampel zeigt dazu nur ein Risikowort. Funde tragen eine OWASP-LLM-Top-10-2026-Kennung (Orientierung, keine Konformitätsaussage); `--sarif <datei>` schreibt sie als SARIF.
+
 ## Schnellstart
 
 Voraussetzung: Node.js ≥ 22.18 (führt TypeScript direkt aus, kein Build-Schritt).
