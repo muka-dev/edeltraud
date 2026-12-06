@@ -1,0 +1,17 @@
+EDEL.TRAUD.AI
+Copyright (c) Markus Kosmal. Licensed under AGPL-3.0 (see LICENSE).
+
+This product runs the following third-party program as a separate, unmodified
+executable (it is not linked into or copied into this code):
+
+cfgaudit
+  https://github.com/cfgaudit/cfgaudit
+  Version: 1.23.0 (pinned in Dockerfile.worker, verified by SHA-256)
+  License: Apache License 2.0 (a copy ships in the worker image at
+  /usr/share/licenses/cfgaudit/LICENSE)
+  Used for: the "Agent-Konfig" check (module agentcfg.exposed).
+
+"cfgaudit" and its logo are marks of their owners. They are named here only to
+say which tool does the check; EDEL.TRAUD.AI is not affiliated with or
+endorsed by the cfgaudit project. This product does not use its name or logo
+as its own brand.

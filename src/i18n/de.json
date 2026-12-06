@@ -51,6 +51,9 @@
     "report.always": "Grenzen dieser Prüfung",
     "report.disclaimer": "Wichtiger Hinweis",
     "report.footer": "EDEL.TRAUD.AI – ein Produkt von m-ko.de",
+    "report.name.edel": "Edle Methoden: passiv, nicht eindringend, bescheiden, sauber.",
+    "report.name.traud": "Vertrauen und Anti-Fraud: quelloffener Kern, nachprüfbar.",
+    "report.name.ai": "Mit KI gebaut, für KI, um KI abzusichern.",
     "confidence.confirmed": "bestätigt",
     "confidence.likely": "wahrscheinlich",
     "confidence.possible": "möglich",
@@ -110,6 +113,9 @@
     "jobs.ownership.file": "Möglichkeit 2: Datei",
     "jobs.ownership.fileUrl": "Adresse: {url}",
     "jobs.ownership.fileContent": "Inhalt der Datei: {content}",
+    "jobs.ownership.repo": "Zusätzlich: das GitHub-Repository",
+    "jobs.ownership.repoFile": "Datei im Hauptverzeichnis von {repo}: edeltraud-verify.txt",
+    "jobs.ownership.repoHint": "Erst mit dieser Datei werden die Agent-Konfig-Dateien des öffentlichen Repos gelesen (nur diese Dateien, kein Quellcode). Die Datei kann nach der Prüfung wieder entfernt werden.",
     "jobs.ownership.link": "Sobald der Nachweis eingerichtet ist, startet dieser Link die Prüfung: {url}",
     "jobs.ownership.linkLabel": "Tiefenprüfung starten",
     "jobs.ownership.valid": "Der Nachweis lässt sich bis {date} einrichten (14 Tage).",
@@ -196,7 +202,13 @@
     "report.aicost.title": "Was kostet ein Bot? KI-Kostencheck",
     "report.aicost.text": "Mindestens eine KI-Funktion ist ohne Anmeldung erreichbar. Ob ein Rate-Limit und ein Längenlimit greifen, prüft der KI-Kostencheck mit bis zu 5 echten Mini-Anfragen je Funktion, zusammen mit der Tiefenprüfung, für 49 €. Ohne Bremse können schon 1.000 Anfragen eines Skripts je nach Modell zweistellige Beträge kosten, ohne Längenlimit ein Vielfaches.",
     "report.aicost.cta": "Tiefenprüfung mit KI-Kostencheck",
-    "plan.deep-ai": "Tiefenprüfung mit KI-Kostencheck"
+    "plan.deep-ai": "Tiefenprüfung mit KI-Kostencheck",
+    "agent.label": "Agent-Konfig",
+    "agent.risk.low": "niedrig",
+    "agent.risk.medium": "mittel",
+    "agent.risk.high": "hoch",
+    "agent.hint": "Risiko Agent-Konfig: {risk}. Details stehen im Bericht.",
+    "agent.unchecked": "Agent-Konfig: nicht geprüft. Nach Inhaberschaftsnachweis ist die Prüfung im Bericht enthalten."
   },
   "findings": {
     "secrets.server-key": {
@@ -823,6 +835,16 @@
       "title": "KI-Funktion {name} begrenzt die Eingabelänge nicht",
       "explain": "Eine Anfrage mit {chars} Zeichen an {name} wurde angenommen. Ohne Längenlimit bezahlt die App auch sehr lange Eingaben, und jede einzelne Anfrage kann ein Vielfaches kosten.",
       "fix": "1. Eingaben serverseitig auf eine sinnvolle Länge begrenzen (z. B. 2.000 Zeichen) und sonst mit 413 oder 400 antworten. 2. max_tokens für die Antwort setzen. 3. Den Verlauf (messages) nicht unbegrenzt mitsenden."
+    },
+    "agentcfg.file-exposed": {
+      "title": "Agent-Konfiguration {path} öffentlich abrufbar",
+      "explain": "Die Datei {path} ist von außen abrufbar. Der Inhalt verrät, welche Rechte, Werkzeuge und Server ein KI-Agent bei diesem Projekt hat, und enthält manchmal Schlüssel. Angreifer können daraus gezielte Angriffe auf Agent und Projekt ableiten.",
+      "fix": "1. Die Datei aus dem öffentlichen Verzeichnis bzw. dem Build entfernen. 2. Enthaltene Schlüssel als kompromittiert behandeln und erneuern. 3. Server so einstellen, dass Dateien mit Punkt am Anfang nie ausgeliefert werden."
+    },
+    "agentcfg.rule": {
+      "title": "Agent-Konfig ({rule}): {message}",
+      "explain": "Die abrufbare Agent-Konfiguration verstößt gegen eine Prüfregel (OWASP LLM {owasp}, AVE {ave}). Zu weite Rechte oder offen liegende Schlüssel erleichtern es, einen KI-Agenten zu missbrauchen.",
+      "fix": "1. Rechte auf das Nötige beschränken und Schlüssel nur über Umgebungsvariablen setzen. 2. Die Datei nicht veröffentlichen. 3. Danach erneut prüfen lassen."
     }
   }
 }

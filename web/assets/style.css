@@ -321,3 +321,9 @@ details.notchecked ul { margin: 0.75rem 0 0; padding-left: 1.2rem; font: 0.85rem
 .code-sev--critical, .code-sev--high { color: var(--red); }
 .code-sev--medium { color: var(--yellow); }
 .code-file { font-family: ui-monospace, monospace; font-size: 0.9rem; word-break: break-all; }
+
+.name { margin: 0.9rem 0 0; font-size: 0.88rem; color: var(--ink-soft); }
+.name div { display: flex; gap: 0.6rem; }
+.name dt { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; min-width: 3.6rem; color: var(--ink); }
+.name dd { margin: 0; }
+.name__story { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--ink-soft); max-width: 46ch; }

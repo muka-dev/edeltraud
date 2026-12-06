@@ -14,6 +14,7 @@ import { clientKey, RateLimiter, TieredLimiter, TtlCache } from './ratelimit.ts'
 import { ProofOfWork } from './pow.ts';
 import { registrableDomain } from '../modules/collect/dns.ts';
 import type { ScanResult } from '../core/types.ts';
+import { parseRepoUrl, repoCanonical } from '../core/repo.ts';
 
 type Tier = { limit: number; windowMs: number };
 
@@ -25,7 +26,7 @@ export interface WatchHooks {
 
 /** Paid part (private, injected): checkout, Paddle webhook, ownership confirmation for the deep check. */
 export interface CommerceHooks {
-  checkout(input: { url: string; product: string; lang: string; email?: string; addons?: string[]; consent?: boolean }): Promise<{ checkoutUrl: string }>;
+  checkout(input: { url: string; product: string; lang: string; email?: string; addons?: string[]; consent?: boolean; repo?: string }): Promise<{ checkoutUrl: string }>;
   /** Returns the HTTP status for Paddle: 200 handled or duplicate, 400 bad signature/payload, 500 retry later. */
   webhook(rawBody: Buffer, signature: string | undefined): Promise<number>;
   /** GET shows a confirmation page, POST runs the ownership check. Returns status + HTML. */
@@ -184,6 +185,13 @@ export function createApi(opts: ApiOptions = {}) {
         const wait = perIp.check(clientKey(clientIp(req, opts.trustProxy ?? false)));
         if (wait) return send(res, 429, { error: 'rate_limited', scope: 'ip', retryAfter: wait }, { 'retry-after': String(wait) });
         const email = typeof body.email === 'string' && body.email.length < 255 ? body.email : undefined;
+        // Optional public GitHub repo for the agent config check, deep check only.
+        let repo: string | undefined;
+        if (typeof body.repo === 'string' && body.repo.trim()) {
+          const parsed = parseRepoUrl(body.repo);
+          if (!parsed || body.product !== 'deep') return send(res, 400, { error: 'invalid_repo' });
+          repo = repoCanonical(parsed);
+        }
         const { checkoutUrl } = await opts.commerce.checkout({
           url: target.toString(),
           product: body.product,
@@ -191,6 +199,7 @@ export function createApi(opts: ApiOptions = {}) {
           ...(email ? { email } : {}),
           ...(Array.isArray(body.addons) ? { addons: body.addons.filter((a: unknown): a is string => typeof a === 'string').slice(0, 3) } : {}),
           ...(body.consent === true ? { consent: true } : {}),
+          ...(repo ? { repo } : {}),
         });
         opts.track?.('checkout', { product: body.product });
         return send(res, 200, { checkoutUrl });

@@ -60,6 +60,7 @@ modules:
   - firebase.firestore-open: { maxCollections: 10 }
   - firebase.storage-open
   - paths.sensitive
+  - agentcfg.exposed
   - ai.client-llm-call
   - ai.prompt-injection-surface
   - privacy.forms

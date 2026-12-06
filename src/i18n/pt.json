@@ -51,6 +51,9 @@
     "report.always": "Limites desta verificação",
     "report.disclaimer": "Aviso importante",
     "report.footer": "EDEL.TRAUD.AI – um produto de m-ko.de",
+    "report.name.edel": "Métodos nobres: passivos, não intrusivos, humildes, limpos.",
+    "report.name.traud": "Confiança e antifraude: núcleo de código aberto, verificável.",
+    "report.name.ai": "Feito com IA, para IA, para proteger a IA.",
     "confidence.confirmed": "confirmado",
     "confidence.likely": "provável",
     "confidence.possible": "possível",
@@ -110,6 +113,9 @@
     "jobs.ownership.file": "Opção 2: ficheiro",
     "jobs.ownership.fileUrl": "Endereço: {url}",
     "jobs.ownership.fileContent": "Conteúdo do ficheiro: {content}",
+    "jobs.ownership.repo": "Adicionalmente: o seu repositório GitHub",
+    "jobs.ownership.repoFile": "Ficheiro na raiz de {repo}: edeltraud-verify.txt",
+    "jobs.ownership.repoHint": "Só com este ficheiro são lidos os ficheiros de configuração de agentes do repositório público (apenas esses, sem código-fonte). Pode ser removido após a verificação.",
     "jobs.ownership.link": "Assim que o comprovativo estiver colocado, esta ligação inicia a verificação: {url}",
     "jobs.ownership.linkLabel": "Iniciar verificação aprofundada",
     "jobs.ownership.valid": "O comprovativo pode ser colocado até {date} (14 dias).",
@@ -196,7 +202,13 @@
     "report.aicost.title": "Quanto custa um bot? Verificação de custos de IA",
     "report.aicost.text": "Pelo menos uma função de IA está acessível sem login. A verificação de custos de IA testa se existem limite de pedidos e limite de tamanho, com até 5 pedidos reais mínimos por função, juntamente com a verificação aprofundada, por 49 €. Sem travão, 1.000 pedidos de um script podem custar, conforme o modelo, dezenas de euros; sem limite de tamanho, muitas vezes mais.",
     "report.aicost.cta": "Verificação aprofundada com custos de IA",
-    "plan.deep-ai": "Verificação aprofundada com custos de IA"
+    "plan.deep-ai": "Verificação aprofundada com custos de IA",
+    "agent.label": "Config. de agente",
+    "agent.risk.low": "baixo",
+    "agent.risk.medium": "médio",
+    "agent.risk.high": "alto",
+    "agent.hint": "Risco da config. de agente: {risk}. Os detalhes estão no relatório.",
+    "agent.unchecked": "Config. de agente: não verificada. Após a prova de titularidade, a verificação faz parte do relatório."
   },
   "findings": {
     "secrets.server-key": {
@@ -823,6 +835,16 @@
       "title": "Função de IA {name} não limita o tamanho da entrada",
       "explain": "Um pedido com {chars} caracteres a {name} foi aceite. Sem limite de tamanho, a aplicação paga também entradas muito longas, e um único pedido pode custar muitas vezes mais.",
       "fix": "1. Limitar o tamanho da entrada no servidor (p. ex. 2.000 caracteres), caso contrário responder 413 ou 400. 2. Definir max_tokens para a resposta. 3. Não enviar um histórico (messages) ilimitado."
+    },
+    "agentcfg.file-exposed": {
+      "title": "Configuração de agente {path} acessível publicamente",
+      "explain": "O ficheiro {path} pode ser obtido do exterior. Mostra que permissões, ferramentas e servidores um agente de IA tem neste projeto e, por vezes, contém chaves. Atacantes podem usá-lo para planear ataques dirigidos.",
+      "fix": "1. Remover o ficheiro do diretório público ou do build. 2. Tratar as chaves nele contidas como comprometidas e renová-las. 3. Configurar o servidor para nunca servir ficheiros que começam por ponto."
+    },
+    "agentcfg.rule": {
+      "title": "Config. de agente ({rule}): {message}",
+      "explain": "A configuração de agente exposta viola uma regra de verificação (OWASP LLM {owasp}, AVE {ave}). Permissões demasiado amplas ou chaves expostas facilitam o abuso de um agente de IA.",
+      "fix": "1. Limitar as permissões ao necessário e passar chaves só por variáveis de ambiente. 2. Não publicar o ficheiro. 3. Voltar a executar a verificação."
     }
   }
 }

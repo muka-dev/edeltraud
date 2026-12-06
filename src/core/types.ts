@@ -4,7 +4,7 @@ export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 export const SEVERITIES: readonly Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
 
 export type Confidence = 'confirmed' | 'likely' | 'possible';
-export type Category = 'security' | 'privacy' | 'accessibility' | 'operations' | 'ai' | 'quality';
+export type Category = 'security' | 'privacy' | 'accessibility' | 'operations' | 'ai' | 'quality' | 'agent';
 export type ModuleKind = 'collector' | 'analyzer' | 'probe';
 export type ModuleMode = 'passive' | 'active';
 export type Lang = 'de' | 'en' | 'pt' | 'pt-BR';
@@ -284,8 +284,16 @@ export interface FactReader {
   has(key: string): boolean;
 }
 
+/** Extra input of the order, e.g. the customer's public repository. Only set for paid deep checks. */
+export interface RunInputs {
+  repo?: import('./repo.ts').RepoRef;
+  /** Ownership token of the order; the repository must carry it in `edeltraud-verify.txt`. */
+  ownershipToken?: string;
+}
+
 export interface ModuleContext {
   target: Target;
+  inputs?: RunInputs;
   artifacts: ArtifactReader;
   facts: FactReader;
   /** Only for collectors and probes. */

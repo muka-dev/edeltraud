@@ -5,7 +5,7 @@ import { ReplayHttp, type FixtureResponse } from '../src/fetch/replay.ts';
 import { ReplayDns } from '../src/fetch/dns.ts';
 import { ReplayTls } from '../src/fetch/tls-replay.ts';
 import { ReplayBrowser } from '../src/fetch/browser-replay.ts';
-import type { CheckModule, Plan, RenderData, TlsInfo } from '../src/core/types.ts';
+import type { CheckModule, Plan, RenderData, RunInputs, TlsInfo } from '../src/core/types.ts';
 
 export async function runOn(
   site: Record<string, FixtureResponse>,
@@ -20,6 +20,7 @@ export async function runOn(
     tls?: Record<string, Partial<TlsInfo>>;
     /** URL → rendered page; without it, collect.render reports 'unsupported'. */
     render?: Record<string, Partial<RenderData>>;
+    inputs?: RunInputs;
   } = {},
 ) {
   const p = typeof plan === 'string' ? loadPlan(plan) : plan;
@@ -29,6 +30,7 @@ export async function runOn(
     plan: p,
     target: { url, host, ownershipVerified: extra.ownershipVerified ?? false },
     registry: createRegistry(extra.modules),
+    ...(extra.inputs ? { inputs: extra.inputs } : {}),
     http,
     ...(extra.dns ? { dns: new ReplayDns(extra.dns) } : {}),
     ...(extra.tls ? { tls: new ReplayTls(extra.tls) } : {}),

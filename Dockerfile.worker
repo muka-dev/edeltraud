@@ -13,6 +13,17 @@ RUN npm ci --omit=dev \
  && npx playwright-core install --with-deps chromium \
  && chmod -R a+rX /ms-playwright \
  && rm -rf /root/.npm /var/lib/apt/lists/*
+# cfgaudit (Apache-2.0, https://github.com/cfgaudit/cfgaudit): checks agent config files found on a target (module agentcfg.exposed).
+# Pinned to one release; the build fails if the archive does not match the SHA-256. Update both together (see NOTICE).
+ARG CFGAUDIT_VERSION=1.23.0
+ARG CFGAUDIT_SHA256=31af5dd40725fe58e2713e7f6dacf8c4536490dd411e994bfc955981d14fbad2
+ADD --checksum=sha256:${CFGAUDIT_SHA256} https://github.com/cfgaudit/cfgaudit/releases/download/v${CFGAUDIT_VERSION}/cfgaudit_${CFGAUDIT_VERSION}_linux_amd64.tar.gz /tmp/cfgaudit.tgz
+RUN mkdir -p /usr/share/licenses/cfgaudit \
+ && tar -xzf /tmp/cfgaudit.tgz -C /tmp cfgaudit LICENSE \
+ && install -m 0755 /tmp/cfgaudit /usr/local/bin/cfgaudit \
+ && mv /tmp/LICENSE /usr/share/licenses/cfgaudit/LICENSE \
+ && rm -f /tmp/cfgaudit /tmp/cfgaudit.tgz
+COPY NOTICE ./NOTICE
 COPY src ./src
 COPY plans ./plans
 COPY vendor ./vendor

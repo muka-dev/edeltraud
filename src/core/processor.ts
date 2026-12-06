@@ -4,7 +4,7 @@ import { ArtifactStore, FactStore } from './stores.ts';
 import { dedupe, verdict } from './verdict.ts';
 import { BudgetedHttp, BudgetExceededError } from '../fetch/http.ts';
 import type {
-  Browser, CheckModule, Dns, Finding, Http, TlsInspector, Logger, ModuleManifest, NotChecked, Params, Plan, ScanResult, Target,
+  Browser, CheckModule, Dns, Finding, Http, TlsInspector, Logger, ModuleManifest, NotChecked, Params, Plan, RunInputs, ScanResult, Target,
 } from './types.ts';
 
 export const TOOL_VERSION = '0.1.0';
@@ -17,6 +17,7 @@ export interface RunOptions {
   dns?: Dns;
   tls?: TlsInspector;
   browser?: Browser;
+  inputs?: RunInputs;
   log?: Logger;
   /** Keep the request/response log for replay fixtures. */
   record?: boolean;
@@ -126,6 +127,7 @@ export async function runPlan(opts: RunOptions): Promise<RunOutput> {
                           ...(opts.tls ? { tls: opts.tls } : {}),
                           ...(opts.browser && m.budget.browser && plan.limits.browser ? { browser: opts.browser } : {}),
                         }),
+                    ...(opts.inputs ? { inputs: opts.inputs } : {}),
                     log,
                     signal: controller.signal,
                   },
