@@ -163,8 +163,8 @@ test('behind the proxy, a forged X-Forwarded-For entry does not dodge the limit'
 test('commerce routes: checkout validates input, webhook gets the raw body, ownership page', async () => {
   const calls: unknown[] = [];
   const commerce = {
-    checkout: async (i: unknown) => (calls.push(i), { checkoutUrl: 'https://sandbox-pay.example/checkout?_ptxn=txn_1' }),
-    webhook: async (raw: Buffer, sig: string | undefined) => (calls.push({ raw: raw.toString(), sig }), sig === 'ts=1;h1=ok' ? 200 : 400),
+    checkout: async (i: unknown) => (calls.push(i), { checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_1' }),
+    webhook: async (raw: Buffer, sig: string | undefined) => (calls.push({ raw: raw.toString(), sig }), sig === 't=1,v1=ok' ? 200 : 400),
     ownership: async (m: 'GET' | 'POST', job: string) => ({ status: 200, html: `<p>${m} ${job}</p>` }),
   };
   await withApi({ http: new ReplayHttp({}), pow: false, webDir: null, commerce }, async (base) => {
@@ -177,9 +177,9 @@ test('commerce routes: checkout validates input, webhook gets the raw body, owne
     const internal = await fetch(`${base}/v1/checkout`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: 'http://10.0.0.1', product: 'report' }) });
     assert.equal(internal.status, 400);
     const body = '{"event_id":"evt_1"}';
-    assert.equal((await fetch(`${base}/v1/paddle/webhook`, { method: 'POST', headers: { 'paddle-signature': 'ts=1;h1=ok' }, body })).status, 200);
-    assert.deepEqual(calls[1], { raw: body, sig: 'ts=1;h1=ok' });
-    assert.equal((await fetch(`${base}/v1/paddle/webhook`, { method: 'POST', body })).status, 400);
+    assert.equal((await fetch(`${base}/v1/stripe/webhook`, { method: 'POST', headers: { 'stripe-signature': 't=1,v1=ok' }, body })).status, 200);
+    assert.deepEqual(calls[1], { raw: body, sig: 't=1,v1=ok' });
+    assert.equal((await fetch(`${base}/v1/stripe/webhook`, { method: 'POST', body })).status, 400);
     const page = await fetch(`${base}/v1/ownership/check?job=abc&sig=x`);
     assert.equal(await page.text(), '<p>GET abc</p>');
     assert.match(page.headers.get('content-security-policy') ?? '', /default-src 'none'/);
@@ -218,23 +218,6 @@ test('commerce routes: re-check link and customer area (form body, redirect, dow
     const logo = await fetch(`${base}/v1/account/logo?t=abc`, { method: 'POST', body: fd });
     assert.equal(await logo.text(), `<p>image/svg+xml ${Buffer.from('<svg/>').toString('base64')}</p>`);
     assert.match(logo.headers.get('content-security-policy')!, /img-src data:/);
-  });
-});
-
-test('payment page: only /pay may load Paddle.js; config only when payment is set up', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'web-'));
-  writeFileSync(join(dir, 'index.html'), '<!doctype html>');
-  writeFileSync(join(dir, 'pay.html'), '<!doctype html>');
-  await withApi({ http: new ReplayHttp({}), webDir: dir, payConfig: { clientToken: 'test_abc', environment: 'sandbox' } }, async (base) => {
-    const pay = await fetch(`${base}/pay?_ptxn=txn_01abc`);
-    assert.equal(pay.status, 200);
-    assert.match(pay.headers.get('content-security-policy') ?? '', /script-src 'self' https:\/\/cdn\.paddle\.com/);
-    assert.match(pay.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
-    assert.doesNotMatch((await fetch(`${base}/`)).headers.get('content-security-policy') ?? '', /paddle/);
-    assert.deepEqual(await (await fetch(`${base}/v1/pay/config`)).json(), { clientToken: 'test_abc', environment: 'sandbox' });
-  });
-  await withApi({ http: new ReplayHttp({}), webDir: dir }, async (base) => {
-    assert.equal((await fetch(`${base}/v1/pay/config`)).status, 404);
   });
 });
 

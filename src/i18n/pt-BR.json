@@ -103,7 +103,7 @@
     "jobs.next.fix": "Tratar os pontos por gravidade, começando pelos críticos e altos.",
     "jobs.next.watch": "Depois, o WatchDog continua verificando semanalmente e informa apenas o que mudou. Alternativamente, uma nova verificação confirma as correções.",
     "jobs.human": "O que as verificações automáticas não enxergam é coberto pela verificação humana de produção: {url}",
-    "jobs.contact": "Dúvidas ou reembolso: post@m-ko.de. Os reembolsos são tratados pela Paddle.",
+    "jobs.contact": "Dúvidas ou reembolso: post@m-ko.de. Os reembolsos são tratados pela Stripe.",
     "jobs.ownership.subject": "Comprovar a titularidade de {host}",
     "jobs.ownership.title": "Antes da verificação aprofundada: comprovante de titularidade de {host}",
     "jobs.ownership.why": "A verificação aprofundada lê dados de forma ativa. Isso só é aceitável em apps que pertencem a quem contratou, por isso é necessário um comprovante breve.",

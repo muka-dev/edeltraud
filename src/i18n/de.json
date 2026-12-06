@@ -103,7 +103,7 @@
     "jobs.next.fix": "Befunde nach Schweregrad abarbeiten, mit den kritischen und hohen beginnen.",
     "jobs.next.watch": "Danach prüft der WatchDog wöchentlich automatisch weiter und meldet nur, was sich geändert hat. Alternativ bestätigt eine erneute Prüfung die Korrekturen.",
     "jobs.human": "Was automatische Prüfungen nicht sehen, deckt der menschliche Produktionscheck ab: {url}",
-    "jobs.contact": "Fragen oder Rückerstattung: post@m-ko.de. Erstattungen laufen über Paddle.",
+    "jobs.contact": "Fragen oder Rückerstattung: post@m-ko.de. Erstattungen laufen über Stripe.",
     "jobs.ownership.subject": "Inhaberschaft nachweisen für {host}",
     "jobs.ownership.title": "Vor der Tiefenprüfung: Nachweis der Inhaberschaft für {host}",
     "jobs.ownership.why": "Die Tiefenprüfung liest Daten aktiv aus. Das ist nur bei Apps zulässig, die dem Auftraggeber gehören. Deshalb braucht es einen kurzen Nachweis.",
