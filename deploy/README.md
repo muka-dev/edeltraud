@@ -41,7 +41,7 @@ sudo /opt/edeltraud/ai-check/deploy/update.sh
 ```
 
 Das Skript holt den Stand, baut die Images, startet die API (und den
-Auftrags-Worker, sobald Paddle eingerichtet ist) neu und prüft `/health`.
+Auftrags-Worker, sobald Stripe eingerichtet ist) neu und prüft `/health`.
 Scheitert der Build, läuft die alte Version weiter. Scheitert die Prüfung,
 nennt es den Befehl zum Zurückrollen, z. B.:
 
@@ -181,24 +181,26 @@ Befunde (nur nach vollständigem Lauf). Die erste Mail bestätigt, dass der
 WatchDog läuft. Jede Mail enthält einen Abmeldelink (auch Ein-Klick-Abmeldung
 im Mailprogramm).
 
-## 6. Bezahlung mit Paddle (zuerst Sandbox)
+## 6. Bezahlung mit Stripe (zuerst Testmodus)
 
-1. In Paddle (Sandbox) unter *Checkout > Checkout settings* den **Default payment
-   link** auf `https://scan.m-ko.de/pay` setzen und die Domain freigeben lassen.
-2. Unter *Developer tools > Authentication* einen **Client-side token** anlegen und
-   als `PADDLE_CLIENT_TOKEN` eintragen (der Token ist öffentlich gedacht).
-3. Katalog und Webhook anlegen, die Ausgabe in `/opt/edeltraud/api.env` übernehmen:
+1. In Stripe (Testmodus) unter *Entwickler > API-Schlüssel* einen geheimen Schlüssel
+   (`sk_test_…`) als `STRIPE_SECRET_KEY` in `/opt/edeltraud/api.env` eintragen.
+2. Unter *Einstellungen > Billing > Kundenportal* das Portal speichern (Kündigen und
+   Zahlungsart ändern aktivieren). Ohne gespeicherte Konfiguration scheitert der Portal-Link.
+3. Unter *Einstellungen > Rechnungen* als Fußtext eintragen: „Gemäß § 19 UStG wird keine
+   Umsatzsteuer berechnet.“ (gilt für Abo-Rechnungen; Einmalkäufe tragen ihn selbst).
+4. Katalog und Webhook anlegen, die Ausgabe in `/opt/edeltraud/api.env` übernehmen:
 
 ```bash
-docker compose -f deploy/compose.yaml run --rm --entrypoint node api scripts/paddle-setup.ts --dry-run
+docker compose -f deploy/compose.yaml run --rm --entrypoint node api scripts/stripe-setup.ts --dry-run
 ```
 
 ```bash
-docker compose -f deploy/compose.yaml run --rm --entrypoint node api scripts/paddle-setup.ts --webhook
+docker compose -f deploy/compose.yaml run --rm --entrypoint node api scripts/stripe-setup.ts --webhook
 ```
 
-   Das Webhook-Secret wird nur einmal angezeigt.
-4. API neu starten und den Worker für Aufträge starten:
+   Das Webhook-Secret (`whsec_…`) wird nur einmal angezeigt.
+5. API neu starten und den Worker für Aufträge starten:
 
 ```bash
 docker compose -f deploy/compose.yaml up -d --build api
@@ -208,9 +210,10 @@ docker compose -f deploy/compose.yaml up -d --build api
 docker compose -f deploy/compose.yaml --profile jobs up -d jobs
 ```
 
-5. Testkauf in der Sandbox mit einer Testkarte von Paddle, dann prüfen: Mail mit
+6. Testkauf mit der Testkarte `4242 4242 4242 4242`, dann prüfen: Mail mit
    Bericht kommt an, `docker compose -f deploy/compose.yaml logs jobs` ohne Fehler.
-6. Erst nach Freigabe durch Paddle `PADDLE_ENV=production` mit Live-Schlüsseln.
+7. Live: im Stripe-Livemodus Schritte 1 bis 4 wiederholen (Live-Schlüssel, Portal,
+   Katalog, Webhook) und die `STRIPE_*`-Werte in `api.env` austauschen.
 
 ## 7. Worker-Image
 

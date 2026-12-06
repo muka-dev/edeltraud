@@ -24,10 +24,10 @@ export interface WatchHooks {
   stop(id: string): Promise<void>;
 }
 
-/** Paid part (private, injected): checkout, Paddle webhook, ownership confirmation for the deep check. */
+/** Paid part (private, injected): checkout, Stripe webhook, ownership confirmation for the deep check. */
 export interface CommerceHooks {
   checkout(input: { url: string; product: string; lang: string; email?: string; addons?: string[]; consent?: boolean; repo?: string }): Promise<{ checkoutUrl: string }>;
-  /** Returns the HTTP status for Paddle: 200 handled or duplicate, 400 bad signature/payload, 500 retry later. */
+  /** Returns the HTTP status for Stripe: 200 handled or duplicate, 400 bad signature/payload, 500 retry later. */
   webhook(rawBody: Buffer, signature: string | undefined): Promise<number>;
   /** GET shows a confirmation page, POST runs the ownership check. Returns status + HTML. */
   ownership(method: 'GET' | 'POST', jobId: string, sig: string): Promise<{ status: number; html: string }>;
@@ -59,8 +59,6 @@ export interface ApiOptions {
   commerce?: CommerceHooks;
   /** Conversion events (Umami), see track.ts. */
   track?: Track;
-  /** Public Paddle settings for the payment page (client-side token is meant to be public). */
-  payConfig?: { clientToken: string; environment: 'sandbox' | 'production' };
   /** Directory with the static Ampel page; default web/ next to src/. null: no page. */
   webDir?: string | null;
   /** Trust X-Forwarded-For (only behind your own reverse proxy). */
@@ -121,12 +119,9 @@ export function createApi(opts: ApiOptions = {}) {
         return pow ? send(res, 200, pow.issue()) : send(res, 404, { error: 'pow_disabled' });
       }
       if ((req.url ?? '').startsWith('/v1/watch/unsubscribe')) return unsubscribe(req, res, opts.watch);
-      if (req.method === 'GET' && req.url === '/v1/pay/config') {
-        return opts.payConfig ? send(res, 200, opts.payConfig) : send(res, 404, { error: 'payment_disabled' });
-      }
-      if (opts.commerce && req.method === 'POST' && req.url === '/v1/paddle/webhook') {
+      if (opts.commerce && req.method === 'POST' && req.url === '/v1/stripe/webhook') {
         const raw = await readRaw(req, 1024 * 1024);
-        const status = await opts.commerce.webhook(raw, req.headers['paddle-signature'] as string | undefined);
+        const status = await opts.commerce.webhook(raw, req.headers['stripe-signature'] as string | undefined);
         return send(res, status, { ok: status < 300 });
       }
       if (opts.commerce?.account && /^\/v1\/account(\/(login|report|watch|portal|agency|logo))?(\?|$)/.test(req.url ?? '')) {
@@ -313,16 +308,9 @@ const PAGE_CSP = [
   "object-src 'none'",
 ].join('; ');
 
-/** Only the payment page may load Paddle.js and show its checkout frame. */
-const PAY_CSP = PAGE_CSP.replace("script-src 'self'", "script-src 'self' https://cdn.paddle.com")
-  .replace("style-src 'self'", "style-src 'self' 'unsafe-inline' https://cdn.paddle.com")
-  .replace("img-src 'self' data:", "img-src 'self' data: https://*.paddle.com")
-  .replace("connect-src 'self'", "connect-src 'self' https://*.paddle.com")
-  .replace("frame-ancestors 'none'", "frame-src https://*.paddle.com; frame-ancestors 'none'");
-
 async function serveStatic(res: ServerResponse, dir: string, url: string, headOnly = false): Promise<void> {
   const path = decodeURIComponent(url.split(/[?#]/)[0]!);
-  const rel = path === '/' ? 'index.html' : path === '/pay' ? 'pay.html' : path === '/code' ? 'code.html' : path.replace(/^\/+/, '');
+  const rel = path === '/' ? 'index.html' : path === '/code' ? 'code.html' : path.replace(/^\/+/, '');
   const file = normalize(dir + sep + rel);
   const type = TYPES[extname(file)];
   if (!file.startsWith(normalize(dir + sep)) || rel.includes('\0') || !type || /(^|\/)\./.test(rel)) {
@@ -336,7 +324,7 @@ async function serveStatic(res: ServerResponse, dir: string, url: string, headOn
   }
   res.writeHead(200, {
     'content-type': type,
-    'content-security-policy': rel === 'pay.html' ? PAY_CSP : PAGE_CSP,
+    'content-security-policy': PAGE_CSP,
     'referrer-policy': 'no-referrer',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()',
     'strict-transport-security': 'max-age=63072000; includeSubDomains',
@@ -410,14 +398,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       console.warn(`WatchDog unsubscribe disabled: ${e instanceof Error ? e.message : e}`);
     }
   }
-  // Payment is private too; it is switched on by PADDLE_API_KEY.
+  // Payment is private too; it is switched on by STRIPE_SECRET_KEY.
   let commerce: CommerceHooks | undefined;
-  if (process.env.PADDLE_API_KEY) {
+  if (process.env.STRIPE_SECRET_KEY) {
     try {
       const mod: string = '../pay/api.ts';
       const { commerceFromEnv } = await import(mod);
       commerce = await commerceFromEnv(process.env);
-      console.log(`payment enabled (${process.env.PADDLE_ENV === 'production' ? 'production' : 'sandbox'})`);
+      console.log(`payment enabled (${process.env.STRIPE_SECRET_KEY.includes('_live_') ? 'live' : 'test'} mode)`);
     } catch (e) {
       console.warn(`payment disabled: ${e instanceof Error ? e.message : e} (see deploy/README.md, section 6)`);
     }
@@ -444,9 +432,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     ...(health ? { health } : {}),
     ...(watch ? { watch } : {}),
     ...(commerce ? { commerce } : {}),
-    ...(process.env.PADDLE_CLIENT_TOKEN
-      ? { payConfig: { clientToken: process.env.PADDLE_CLIENT_TOKEN, environment: process.env.PADDLE_ENV === 'production' ? 'production' as const : 'sandbox' as const } }
-      : {}),
     ...(blockedDomains ? { blockedDomains } : {}),
     ...(track ? { track } : {}),
     // A fixed secret keeps challenges valid across restarts; without it each process makes its own.

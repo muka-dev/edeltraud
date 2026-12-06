@@ -103,7 +103,7 @@
     "jobs.next.fix": "Work through the findings by severity, starting with critical and high.",
     "jobs.next.watch": "After that, the WatchDog keeps checking weekly and only reports what changed. Alternatively, a new check confirms the fixes.",
     "jobs.human": "What automated checks cannot see is covered by the human production check: {url}",
-    "jobs.contact": "Questions or refunds: post@m-ko.de. Refunds are handled through Paddle.",
+    "jobs.contact": "Questions or refunds: post@m-ko.de. Refunds are handled through Stripe.",
     "jobs.ownership.subject": "Prove ownership of {host}",
     "jobs.ownership.title": "Before the deep check: proof of ownership for {host}",
     "jobs.ownership.why": "The deep check reads data actively. That is only acceptable for apps that belong to the buyer, so a short proof is needed.",

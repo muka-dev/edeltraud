@@ -363,7 +363,7 @@ async function postScan(url, challenge, nonce) {
 
 // ---------- buying ----------
 
-/** Starts a Paddle checkout for the checked address. Without payment on the server: link to m-ko.de. */
+/** Starts a Stripe checkout for the checked address. Without payment on the server: link to m-ko.de. */
 function buyButton(text, target, product, className) {
   const b = el('button', text, className);
   b.type = 'button';
@@ -422,8 +422,8 @@ async function buy(button, url, product) {
     if (!res.ok) throw await errorFrom(res);
     const data = await readJson(res);
     const next = data && typeof data.checkoutUrl === 'string' ? data.checkoutUrl : '';
-    // Only our own payment page: never follow a URL to somewhere else.
-    if (!next.startsWith(window.location.origin + '/pay?')) throw new ApiError(t().buyError);
+    // Only Stripe's hosted checkout: never follow a URL to somewhere else.
+    if (!next.startsWith('https://checkout.stripe.com/')) throw new ApiError(t().buyError);
     window.location.href = next;
   } catch (e) {
     showError(e instanceof ApiError ? e.message : t().buyError);

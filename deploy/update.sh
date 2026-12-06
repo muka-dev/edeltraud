@@ -59,7 +59,7 @@ docker rm -f edeltraud-vuln-1 >/dev/null 2>&1 || true
 
 "${COMPOSE[@]}" up -d api targets   # targets: scanner test targets, see github.com/muka-dev/target.m-ko.de
 
-if grep -Eq '^PADDLE_API_KEY=.+' "$ENV_FILE" && grep -Eq '^PADDLE_WEBHOOK_SECRET=.+' "$ENV_FILE"; then
+if grep -Eq '^STRIPE_SECRET_KEY=.+' "$ENV_FILE" && grep -Eq '^STRIPE_WEBHOOK_SECRET=.+' "$ENV_FILE"; then
   "${COMPOSE[@]}" --profile jobs up -d jobs
 fi
 
