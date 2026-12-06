@@ -1,6 +1,6 @@
 import { loadPlan } from './plan.ts';
 import { runPlan, type RunOutput } from './processor.ts';
-import type { Browser, Dns, Http, Logger, Plan, TlsInspector } from './types.ts';
+import type { Browser, Dns, Http, Logger, Plan, RunInputs, TlsInspector } from './types.ts';
 import { normaliseTarget } from '../fetch/ssrf.ts';
 import { LiveHttp } from '../fetch/http.ts';
 import { LiveDns } from '../fetch/dns.ts';
@@ -12,6 +12,7 @@ export interface ScanOptions {
   url: string;
   plan?: string | Plan;
   ownershipVerified?: boolean;
+  inputs?: RunInputs;
   http?: Http;
   dns?: Dns;
   tls?: TlsInspector;
@@ -38,6 +39,7 @@ export async function scan(opts: ScanOptions): Promise<RunOutput & { plan: Plan 
     ...(dns ? { dns } : {}),
     ...(tls ? { tls } : {}),
     ...(browser ? { browser } : {}),
+    ...(opts.inputs ? { inputs: opts.inputs } : {}),
     ...(opts.log ? { log: opts.log } : {}),
     ...(opts.record ? { record: true } : {}),
   });

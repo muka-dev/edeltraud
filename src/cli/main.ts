@@ -23,6 +23,7 @@ Usage: edeltraud <url> [options]
   --raw             print the full ScanResult as JSON (internal)
   --html <file>     write the report as a self-contained HTML file (private layout)
   --pdf <file>      write the report as PDF (needs Playwright/Chromium)
+  --sarif <file>    write the findings as SARIF 2.1.0 (GitHub Code Scanning), with OWASP LLM Top 10 2026 ids
   --record <file>   save all HTTP exchanges as a replay fixture
   --owner-token <t> verify ownership (DNS TXT or /.well-known file) before active checks
   --account <id>    account the ownership token belongs to (default: cli)
@@ -44,6 +45,7 @@ async function main(): Promise<number> {
       record: { type: 'string' },
       html: { type: 'string' },
       pdf: { type: 'string' },
+      sarif: { type: 'string' },
       verbose: { type: 'boolean', default: false },
       'owner-token': { type: 'string' },
       email: { type: 'string' },
@@ -121,6 +123,10 @@ async function main(): Promise<number> {
       site[res.finalUrl] = { status: res.status, headers: res.headers, setCookies: res.setCookies, body: res.body };
     }
     writeFileSync(values.record, JSON.stringify(site, null, 2));
+  }
+  if (values.sarif) {
+    const { toSarif } = await import('../report/sarif.ts');
+    writeFileSync(values.sarif, JSON.stringify(toSarif(out.result, lang), null, 2) + '\n');
   }
   if (values.html || values.pdf) {
     const html = await renderReportHtml(present(out.result, out.plan, lang));

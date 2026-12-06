@@ -51,6 +51,9 @@
     "report.always": "Limits of this check",
     "report.disclaimer": "Important note",
     "report.footer": "EDEL.TRAUD.AI – a product of m-ko.de",
+    "report.name.edel": "Noble methods: passive, non-intrusive, humble, clean.",
+    "report.name.traud": "Trust and anti-fraud: open-source core, verifiable.",
+    "report.name.ai": "Made with AI, for AI, to secure AI.",
     "confidence.confirmed": "confirmed",
     "confidence.likely": "likely",
     "confidence.possible": "possible",
@@ -110,6 +113,9 @@
     "jobs.ownership.file": "Option 2: file",
     "jobs.ownership.fileUrl": "Address: {url}",
     "jobs.ownership.fileContent": "File content: {content}",
+    "jobs.ownership.repo": "Also: your GitHub repository",
+    "jobs.ownership.repoFile": "File in the root of {repo}: edeltraud-verify.txt",
+    "jobs.ownership.repoHint": "Only with this file are the agent config files of the public repo read (those files only, no source code). It can be removed after the check.",
     "jobs.ownership.link": "Once the proof is in place, this link starts the check: {url}",
     "jobs.ownership.linkLabel": "Start deep check",
     "jobs.ownership.valid": "The proof can be set up until {date} (14 days).",
@@ -196,7 +202,13 @@
     "report.aicost.title": "What does a bot cost? AI cost check",
     "report.aicost.text": "At least one AI function can be reached without login. The AI cost check tests whether a rate limit and an input limit apply, with up to 5 real mini requests per function, together with the deep check, for €49. Without a brake, 1,000 requests from a script can cost tens of euros depending on the model; without an input limit, many times more.",
     "report.aicost.cta": "Deep check with AI cost check",
-    "plan.deep-ai": "Deep check with AI cost check"
+    "plan.deep-ai": "Deep check with AI cost check",
+    "agent.label": "Agent config",
+    "agent.risk.low": "low",
+    "agent.risk.medium": "medium",
+    "agent.risk.high": "high",
+    "agent.hint": "Agent config risk: {risk}. Details are in the report.",
+    "agent.unchecked": "Agent config: not checked. After proof of ownership the check is part of the report."
   },
   "findings": {
     "secrets.server-key": {
@@ -823,6 +835,16 @@
       "title": "AI function {name} does not limit input length",
       "explain": "A request with {chars} characters to {name} was accepted. Without a length limit the app also pays for very long inputs, and a single request can cost many times as much.",
       "fix": "1. Limit input length on the server (e.g. 2,000 characters), otherwise answer 413 or 400. 2. Set max_tokens for the answer. 3. Do not send an unlimited history (messages)."
+    },
+    "agentcfg.file-exposed": {
+      "title": "Agent configuration {path} is publicly readable",
+      "explain": "The file {path} can be fetched from outside. It shows which permissions, tools and servers an AI agent has in this project, and sometimes holds keys. Attackers can use it to plan targeted attacks on the agent and the project.",
+      "fix": "1. Remove the file from the public directory or the build. 2. Treat any keys in it as compromised and rotate them. 3. Configure the server never to serve files that start with a dot."
+    },
+    "agentcfg.rule": {
+      "title": "Agent config ({rule}): {message}",
+      "explain": "The exposed agent configuration breaks a check rule (OWASP LLM {owasp}, AVE {ave}). Over-wide permissions or exposed keys make it easier to abuse an AI agent.",
+      "fix": "1. Limit permissions to what is needed and pass keys only via environment variables. 2. Do not publish the file. 3. Run the check again."
     }
   }
 }

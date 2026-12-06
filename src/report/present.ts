@@ -1,6 +1,8 @@
 import { findingText, ui } from '../i18n/index.ts';
 import { SEVERITIES, type Finding, type Lang, type Plan, type ScanResult, type Severity } from '../core/types.ts';
 import { countBySeverity } from '../core/verdict.ts';
+import { owaspLlm } from './owasp.ts';
+import { agentRisk } from '../modules/probe/agentcfg.ts';
 import type { Infra } from '../modules/collect/infra.ts';
 
 export interface PresentedFinding {
@@ -8,6 +10,8 @@ export interface PresentedFinding {
   severity: Severity;
   severityLabel: string;
   confidence: Finding['confidence'];
+  /** OWASP Top 10 for LLM Applications 2026 id, if the finding maps to one (orientation, not a compliance statement). */
+  owasp?: string;
   title: string;
   explain: string;
   fix: string;
@@ -32,6 +36,8 @@ export interface Presented {
   always: string;
   disclaimer: string;
   stack: string[];
+  /** One word on the agent configuration (low/medium/high). Free plans show only this; details are in the paid report. */
+  agentConfig?: { risk: 'low' | 'medium' | 'high' | 'unchecked'; label: string; hint: string };
   /** Where and how the app is served: address, DNS, timings, server, protocols. Absent if not collected. */
   infra?: Infra;
   durationMs: number;
@@ -47,8 +53,11 @@ export interface Presented {
  */
 export function present(result: ScanResult, plan: Plan, lang: Lang): Presented {
   const limit = plan.presentation.showFindings;
+  const agent = result.findings.filter((f) => f.module === 'agentcfg.exposed');
+  // Free view: agent-config findings show only as one risk word, never as details or locked counts.
+  const rest = limit === 'all' ? result.findings : result.findings.filter((f) => f.module !== 'agentcfg.exposed');
   // In the free view, info notes do not take one of the few visible slots.
-  const ordered = limit === 'all' ? result.findings : [...result.findings.filter((f) => f.severity !== 'info'), ...result.findings.filter((f) => f.severity === 'info')];
+  const ordered = limit === 'all' ? rest : [...rest.filter((f) => f.severity !== 'info'), ...rest.filter((f) => f.severity === 'info')];
   const visible = limit === 'all' ? ordered : ordered.slice(0, limit);
   const hidden = limit === 'all' ? [] : ordered.slice(limit);
   const locked = countBySeverity(hidden);
@@ -76,11 +85,13 @@ export function present(result: ScanResult, plan: Plan, lang: Lang): Presented {
       };
       if (plan.presentation.fixPrompts && t.prompt) p.prompt = t.prompt;
       if (f.evidence) p.evidence = f.evidence;
+      const o = owaspLlm(f);
+      if (o) p.owasp = o;
       return p;
     }),
     locked,
     notChecked: result.notChecked
-      .filter((n) => n.reason !== 'condition')
+      .filter((n) => n.reason !== 'condition' && !(limit !== 'all' && n.module === 'agentcfg.exposed' && n.reason === 'ownership'))
       .map((n) => ({ module: n.module, reason: ui(lang, `reason.${n.reason}`) })),
     always: ui(lang, 'always'),
     disclaimer: ui(lang, 'disclaimer'),
@@ -91,6 +102,13 @@ export function present(result: ScanResult, plan: Plan, lang: Lang): Presented {
   };
   const infra = result.facts['infra'] as Infra | undefined;
   if (infra && typeof infra === 'object') out.infra = infra;
+  if (result.facts['agentcfg.checked']) {
+    const risk = agentRisk(agent);
+    out.agentConfig = { risk, label: ui(lang, 'agent.label'), hint: ui(lang, 'agent.hint', { risk: ui(lang, `agent.risk.${risk}`) }) };
+  }
+  else if (limit !== 'all' && result.notChecked.some((n) => n.module === 'agentcfg.exposed' && n.reason === 'ownership')) {
+    out.agentConfig = { risk: 'unchecked', label: ui(lang, 'agent.label'), hint: ui(lang, 'agent.unchecked') };
+  }
   if (lockedList.length) out.lockedText = ui(lang, 'locked', { list: lockedList.join(', ') });
   return out;
 }
@@ -108,6 +126,7 @@ export function renderText(p: Presented): string {
     lines.push('');
   }
   if (p.lockedText) lines.push(p.lockedText, '');
+  if (p.agentConfig) lines.push(p.agentConfig.hint, '');
   if (p.notChecked.length) {
     lines.push(`${p.notChecked.length ? '' : ''}— ${p.notChecked.map((n) => `${n.module}: ${n.reason}`).join('\n— ')}`, '');
   }

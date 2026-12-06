@@ -2,7 +2,7 @@
 # Runs a few more analyzers than it shows, to count the locked findings.
 plan: ampel
 version: 1
-limits: { totalMs: 15000, requests: 14, browser: false }
+limits: { totalMs: 15000, requests: 22, browser: false }
 modules:
   - collect.page
   - collect.bundles: { maxBundles: 5, followLazyChunks: false }
@@ -26,6 +26,7 @@ modules:
   - privacy.third-party
   - deps.server
   - next.data-leak
+  - agentcfg.exposed
 presentation:
   showFindings: 3
   fixPrompts: false

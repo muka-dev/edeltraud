@@ -15,6 +15,7 @@ import { aiSystemPromptExposed } from './analyze/prompts.ts';
 import { SUPABASE_MODULES } from './probe/supabase.ts';
 import { FIREBASE_MODULES } from './probe/firebase.ts';
 import { pathsSensitive } from './probe/paths.ts';
+import { agentcfgExposed } from './probe/agentcfg.ts';
 import { dnsDangling } from './analyze/dangling.ts';
 import { collectWellknown } from './collect/wellknown.ts';
 import { collectCrawl } from './collect/crawl.ts';
@@ -94,6 +95,7 @@ export const MODULES: readonly CheckModule<any>[] = [
   ...SUPABASE_MODULES,
   ...FIREBASE_MODULES,
   pathsSensitive,
+  agentcfgExposed,
   dnsDangling,
   ...WELLKNOWN_ANALYZERS,
   ...ENDPOINT_MODULES,

@@ -19,12 +19,16 @@ const T = {
     notChecked: 'Nicht geprüft',
     light: { red: 'Rot', yellow: 'Gelb', green: 'Grün', unknown: 'Unklar' },
     ctaReport: 'Vollständiger Bericht mit Schritten zur Behebung und fertigen Prompts',
+    ctaAgent: 'Die Tiefenprüfung prüft nach Inhaberschaftsnachweis auch die Agent-Konfig (z. B. .claude/, .mcp.json).',
     ctaReportBtn: 'Bericht kaufen · 49 €',
     ctaWatchBtn: 'WatchDog · 19 €/Monat',
     ctaDeepBtn: 'Tiefenprüfung kaufen · 149 €',
+    ctaRepo: "GitHub-Repo für die Agent-Konfig-Prüfung (optional, öffentlich)",
+    ctaRepoHint: "Nach dem Kauf kommt eine Datei edeltraud-verify.txt als Nachweis ins Repo. Gelesen werden nur Agent-Konfig-Dateien, kein Quellcode.",
     ctaAiCost: "KI-Kostencheck dazubuchen (+49 €): Es werden bis zu 5 echte Anfragen je KI-Funktion gesendet, die beim Betreiber geringe Kosten verursachen.",
     ctaWatchYBtn: 'WatchDog · 190 €/Jahr',
     ctaAgencyBtn: 'Agentur · 99 €/Monat',
+    orderChosen: 'Gewählt',
     orderHint: 'Zuerst die Adresse der App prüfen. Danach geht es direkt zur Bestellung.',
     ctaFallbackBtn: 'Bericht anfragen',
     buying: 'Bezahlseite wird vorbereitet …',
@@ -57,6 +61,7 @@ const T = {
       ms: (n) => `${n} ms`,
     },
     err: {
+      invalid_repo: 'Das Repo muss ein öffentliches GitHub-Repo sein, z. B. https://github.com/name/repo.',
       invalid_url: 'Diese Adresse lässt sich nicht prüfen (intern oder ungültig).',
       blocked_target: 'Diese Adresse lässt sich nicht prüfen (intern oder ungültig).',
       pow: 'Die Rechenaufgabe war ungültig oder abgelaufen. Bitte noch einmal auf Prüfen drücken.',
@@ -84,12 +89,16 @@ const T = {
     notChecked: 'Not checked',
     light: { red: 'Red', yellow: 'Yellow', green: 'Green', unknown: 'Unclear' },
     ctaReport: 'Full report with steps to fix and ready-made prompts',
+    ctaAgent: 'After proof of ownership, the deep check also covers the agent config (e.g. .claude/, .mcp.json).',
     ctaReportBtn: 'Buy report · €49',
     ctaWatchBtn: 'WatchDog · €19/month',
     ctaDeepBtn: 'Buy deep check · €149',
+    ctaRepo: "GitHub repo for the agent config check (optional, public)",
+    ctaRepoHint: "After purchase, a file edeltraud-verify.txt goes into the repo as proof. Only agent config files are read, no source code.",
     ctaAiCost: "Add the AI cost check (+€49): up to 5 real requests per AI function are sent, causing small costs for the operator.",
     ctaWatchYBtn: 'WatchDog · €190/year',
     ctaAgencyBtn: 'Agency · €99/month',
+    orderChosen: 'Selected',
     orderHint: 'First check the address of the app. The order follows right after.',
     ctaFallbackBtn: 'Request report',
     buying: 'Preparing the payment page …',
@@ -122,6 +131,7 @@ const T = {
       ms: (n) => `${n} ms`,
     },
     err: {
+      invalid_repo: 'The repo must be a public GitHub repo, e.g. https://github.com/name/repo.',
       invalid_url: 'This address cannot be checked (internal or invalid).',
       blocked_target: 'This address cannot be checked (internal or invalid).',
       pow: 'The puzzle was invalid or expired. Please press Check again.',
@@ -149,12 +159,16 @@ const T = {
     notChecked: 'Não verificado',
     light: { red: 'Vermelho', yellow: 'Amarelo', green: 'Verde', unknown: 'Incerto' },
     ctaReport: 'Relatório completo com passos de correção e prompts prontos',
+    ctaAgent: 'Após a prova de titularidade, a verificação aprofundada verifica também a config. de agente (p. ex. .claude/, .mcp.json).',
     ctaReportBtn: 'Comprar relatório · 49 €',
     ctaWatchBtn: 'WatchDog · 19 €/mês',
     ctaDeepBtn: 'Comprar verificação aprofundada · 149 €',
+    ctaRepo: "Repositório GitHub para a verificação da configuração de agentes (opcional, público)",
+    ctaRepoHint: "Após a compra, um ficheiro edeltraud-verify.txt é colocado no repositório como comprovativo. Só são lidos ficheiros de configuração de agentes, sem código-fonte.",
     ctaAiCost: "Adicionar a verificação de custos de IA (+49 €): são enviados até 5 pedidos reais por função de IA, com pequenos custos para o operador.",
     ctaWatchYBtn: 'WatchDog · 190 €/ano',
     ctaAgencyBtn: 'Agência · 99 €/mês',
+    orderChosen: 'Escolhido',
     orderHint: 'Primeiro verifique o endereço da app. A encomenda segue logo a seguir.',
     ctaFallbackBtn: 'Pedir relatório',
     buying: 'A preparar a página de pagamento …',
@@ -187,6 +201,7 @@ const T = {
       ms: (n) => `${n} ms`,
     },
     err: {
+      invalid_repo: 'O repositório tem de ser um repositório público do GitHub, p. ex. https://github.com/nome/repo.',
       invalid_url: 'Este endereço não pode ser verificado (interno ou inválido).',
       blocked_target: 'Este endereço não pode ser verificado (interno ou inválido).',
       pow: 'O desafio era inválido ou expirou. Prima Verificar novamente.',
@@ -295,6 +310,7 @@ async function errorFrom(res) {
   if (res.status === 503) return new ApiError(e.busy(waitText(body.retryAfter ?? res.headers.get('Retry-After'))));
   if (res.status === 400) {
     if (body.error === 'blocked_target' || body.error === 'invalid_url') return new ApiError(e.blocked_target);
+    if (body.error === 'invalid_repo') return new ApiError(e.invalid_repo);
     if (typeof body.error === 'string' && body.error.startsWith('pow_')) return new ApiError(e.pow);
     return new ApiError(e.generic);
   }
@@ -367,6 +383,22 @@ function aiCostOption() {
   return label;
 }
 
+/** Optional public GitHub repo for the agent config check (deep check only). */
+let repoInput = null;
+function repoOption() {
+  const wrap = el('label', null, 'addon');
+  repoInput = document.createElement('input');
+  repoInput.type = 'url';
+  repoInput.placeholder = 'https://github.com/owner/repo';
+  repoInput.autocomplete = 'off';
+  repoInput.spellcheck = false;
+  repoInput.maxLength = 300;
+  const text = el('span', null);
+  text.append(t().ctaRepo, document.createElement('br'), repoInput, document.createElement('br'), el('small', t().ctaRepoHint));
+  wrap.append(text);
+  return wrap;
+}
+
 async function buy(button, url, product) {
   button.disabled = true;
   showStatus(t().buying);
@@ -376,6 +408,7 @@ async function buy(button, url, product) {
     if (challenge) nonce = await solveChallenge(challenge, () => {});
     const body = { url, product, lang: apiLang() };
     if (product === 'deep' && aiCostBox && aiCostBox.checked) { body.addons = ['ai-cost']; body.consent = true; }
+    if (product === 'deep' && repoInput && repoInput.value.trim()) body.repo = repoInput.value.trim();
     if (challenge) body.pow = { salt: challenge.salt, nonce, expires: challenge.expires, signature: challenge.signature };
     const res = await fetch('/v1/checkout', {
       method: 'POST',
@@ -674,6 +707,7 @@ export function renderResult(p) {
     dash.append(sec);
   }
   if (str(p.lockedText)) dash.append(el('p', p.lockedText, 'locked panel span-2'));
+  if (p.agentConfig && str(p.agentConfig.hint)) dash.append(el('p', p.agentConfig.hint, 'locked panel span-2'));
 
   if (nc.length) {
     const d = el('details', null, 'notchecked panel span-2');
@@ -694,8 +728,8 @@ export function renderResult(p) {
   const label = { report: tx.ctaReportBtn, deep: tx.ctaDeepBtn, watchdog: tx.ctaWatchBtn, 'watchdog-y': tx.ctaWatchYBtn, agency: tx.ctaAgencyBtn };
   const offer = ORDER && ORDER !== 'report' && ORDER !== 'watchdog' ? ['report', ORDER, 'watchdog'] : ['report', 'watchdog'];
   if (ORDER) offer.sort((a, b) => (b === ORDER) - (a === ORDER));
-  c1.append(el('p', tx.ctaReport), ...offer.map((k, i) => buyButton(label[k], p.target, k, i === 0 ? 'btn' : 'btn btn--ghost')));
-  if (offer.includes('deep')) c1.append(aiCostOption());
+  c1.append(el('p', tx.ctaReport + (offer.includes('deep') ? ' ' + tx.ctaAgent : '')), ...offer.map((k, i) => buyButton(label[k], p.target, k, i === 0 ? 'btn' : 'btn btn--ghost')));
+  if (offer.includes('deep')) c1.append(aiCostOption(), repoOption());
   const c2 = el('div', null, 'cta panel');
   c2.append(el('p', tx.ctaHuman), ctaLink(tx.ctaHumanBtn, 'https://m-ko.de/check/', 'btn btn--ghost'));
   ctas.append(c1, c2);
@@ -757,7 +791,8 @@ if (ORDER) {
   // One span per language, switched by the page's lang CSS like the static text.
   const hint = el('p', null, 'consent order-hint');
   for (const l of ['de', 'en', 'pt']) {
-    const s = el('span', T[l].orderHint);
+    const chosen = { report: T[l].ctaReportBtn, deep: T[l].ctaDeepBtn, watchdog: T[l].ctaWatchBtn, 'watchdog-y': T[l].ctaWatchYBtn, agency: T[l].ctaAgencyBtn }[ORDER];
+    const s = el('span', `${T[l].orderChosen}: ${chosen}. ${T[l].orderHint}`);
     s.setAttribute('lang', l);
     hint.append(s);
   }
