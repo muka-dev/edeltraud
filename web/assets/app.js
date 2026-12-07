@@ -435,24 +435,29 @@ async function buy(button, url, product) {
 
 function str(v) { return typeof v === 'string' ? v : ''; }
 
-function renderFinding(f) {
+// Progressive disclosure: the title is the summary, details open on tap; the first finding starts open.
+function renderFinding(f, open) {
   const sev = ['critical', 'high', 'medium', 'low', 'info'].includes(f.severity) ? f.severity : 'info';
   const li = el('li', null, `finding panel finding--${sev}`);
-  li.append(el('span', str(f.severityLabel) || sev, 'finding__sev'));
-  li.append(el('h3', str(f.title)));
-  if (str(f.explain)) li.append(el('p', f.explain));
+  const d = el('details');
+  d.open = !!open;
+  const head = el('summary');
+  head.append(el('span', str(f.severityLabel) || sev, 'finding__sev'), el('h3', str(f.title)));
+  d.append(head);
+  if (str(f.explain)) d.append(el('p', f.explain));
   if (str(f.evidence)) {
     const ev = el('p', null, 'finding__evidence');
     ev.append(el('span', t().evidence + ': ', 'visually-hidden'));
     ev.append(el('code', f.evidence));
-    li.append(ev);
+    d.append(ev);
   }
   if (str(f.fix)) {
     const fix = el('p', null, 'finding__fix');
     fix.append(el('strong', t().fix));
     fix.append(document.createTextNode(f.fix));
-    li.append(fix);
+    d.append(fix);
   }
+  li.append(d);
   return li;
 }
 
@@ -647,6 +652,12 @@ export function renderInfra(i, tx) {
   return wrap;
 }
 
+const MORE = {
+  de: 'Details und Technik',
+  en: 'Details and technical facts',
+  pt: 'Detalhes e dados técnicos',
+};
+
 export function renderResult(p) {
   const tx = t();
   const light = ['red', 'yellow', 'green', 'unknown'].includes(p.light) ? p.light : 'unknown';
@@ -690,10 +701,13 @@ export function renderResult(p) {
   }
   if (typeof p.durationMs === 'number') item(tx.durationLabel, el('dd', `${(p.durationMs / 1000).toFixed(1)} s`));
   item(tx.coverageLabel, el('dd', tx.coverage(nc.length)));
-  dash.append(meta);
+  // Metadata, engine room and not-checked list sit behind one tap, so the verdict and findings come first.
+  const more = el('details', null, 'more panel span-2');
+  more.append(el('summary', MORE[lang()] || MORE.en));
+  more.append(meta);
   if (p.cached) dash.append(el('p', tx.cached, 'note-cached span-2'));
   const engine = renderInfra(p.infra, tx);
-  if (engine) dash.append(engine);
+  if (engine) more.append(engine);
 
   const findings = Array.isArray(p.findings) ? p.findings.slice(0, 3) : [];
   if (findings.length) {
@@ -702,7 +716,7 @@ export function renderResult(p) {
     sec.append(el('span', tx.findingsLabel, 'panel__label'));
     const ul = el('ul', null, 'findings');
     ul.style.marginTop = '0.5rem';
-    for (const f of findings) ul.append(renderFinding(f || {}));
+    findings.forEach((f, i) => ul.append(renderFinding(f || {}, i === 0)));
     sec.append(ul);
     dash.append(sec);
   }
@@ -715,8 +729,9 @@ export function renderResult(p) {
     const ul = el('ul');
     for (const n of nc) ul.append(el('li', `${str(n && n.module)}: ${str(n && n.reason)}`));
     d.append(ul);
-    dash.append(d);
+    more.append(d);
   }
+  dash.append(more);
 
   if (str(p.always)) dash.append(el('p', p.always, 'always span-2'));
   if (str(p.disclaimer)) dash.append(el('p', p.disclaimer, 'disclaimer span-2'));

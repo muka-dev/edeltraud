@@ -327,3 +327,52 @@ details.notchecked ul { margin: 0.75rem 0 0; padding-left: 1.2rem; font: 0.85rem
 .name dt { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; min-width: 3.6rem; color: var(--ink); }
 .name dd { margin: 0; }
 .name__story { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--ink-soft); max-width: 46ch; }
+
+/* Redesign (scan start page and result): one input, the light as the visual, the rest behind details. */
+.scan.panel { padding: clamp(1rem, 3vw, 1.4rem); margin-top: 1.5rem; }
+.scan__row { flex-wrap: nowrap; }
+.scan__row .btn { flex: none; }
+@media (max-width: 40rem) {
+  .scan__row { flex-wrap: wrap; }
+  .scan__row .btn { width: 100%; }
+}
+.signal { display: none; }
+@media (min-width: 60rem) {
+  .signal { display: grid; justify-items: center; align-self: center; gap: 0.9rem; }
+}
+.signal__caption { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin: 0; }
+.light--cycle { padding: 0.9rem; }
+.light--cycle .light__lamp { width: clamp(3rem, 8vw, 4.5rem); background: var(--c); opacity: 0.2; animation: lamp-lit 3.6s ease-in-out infinite; }
+.light--cycle .light__lamp:nth-child(1) { --c: var(--red); animation-delay: 0s; }
+.light--cycle .light__lamp:nth-child(2) { --c: var(--yellow); animation-delay: 1.2s; }
+.light--cycle .light__lamp:nth-child(3) { --c: var(--green); animation-delay: 2.4s; }
+@keyframes lamp-lit {
+  0%, 100% { opacity: 0.2; box-shadow: none; }
+  12%, 30% { opacity: 1; box-shadow: 0 0 28px var(--c); }
+  42% { opacity: 0.2; box-shadow: none; }
+}
+.verdict .light__lamp { animation: lamp-on 0.6s ease-out both; }
+.verdict .light__lamp:nth-child(2) { animation-delay: 0.2s; }
+.verdict .light__lamp:nth-child(3) { animation-delay: 0.4s; }
+.light--unknown .light__lamp { animation: none; }
+@keyframes lamp-on { from { opacity: 0.15; } to { opacity: 1; } }
+
+details.more { padding: 0.8rem 1.1rem; }
+details.more > summary { cursor: pointer; font-family: var(--mono); font-size: 0.85rem; color: var(--ink-soft); }
+details.more > summary:hover { color: var(--ink); }
+details.more > *:not(summary) { margin-top: 0.9rem; }
+details.more .name { margin-top: 0.9rem; }
+
+.finding summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.finding summary::-webkit-details-marker { display: none; }
+.finding summary::after { content: "+"; margin-left: auto; font-family: var(--mono); font-size: 1.2rem; color: var(--ink-soft); }
+.finding details[open] > summary::after { content: "−"; }
+.finding summary .finding__sev { margin-bottom: 0; }
+.finding details > :not(summary) { margin-top: 0.6rem; }
+
+.about { padding-block: 0.5rem 2.5rem; }
+.about > details { padding: 0.8rem 1.1rem; }
+.about > details > summary { cursor: pointer; font-family: var(--mono); font-size: 0.85rem; color: var(--ink-soft); }
+.about > details[open] > summary { margin-bottom: 0.9rem; }
+.finding summary h3 { flex: 1 1 0; min-width: 0; margin: 0; }
+.finding summary::after { flex: none; }
