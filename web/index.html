@@ -56,70 +56,76 @@
     <section class="hero">
       <div class="wrap hero__grid">
         <div class="hero__text">
-          <p class="hero__eyebrow"><span lang="de">Sicherheits-Cockpit für KI-gebaute Apps</span><span lang="en">Security cockpit for AI-built apps</span><span lang="pt">Cockpit de segurança para apps feitas com IA</span></p>
-        <h1>EDEL.TRAUD.AI</h1>
-        <p class="claim"><span lang="de">Trau, schau, wem.</span><span lang="en">Look before you trust.</span><span lang="pt">Veja em quem confia.</span></p>
-        <p class="hero__intro">
-          <span lang="de">Passiver Schnellcheck für KI-gebaute Web-Apps: Schlüssel im Frontend, Sicherheits-Header, Hinweise auf offene Supabase- oder Firebase-Daten und einiges mehr. Kostenlos, ohne Anmeldung.</span>
-          <span lang="en">Passive quick check for AI-built web apps: keys in the frontend, security headers, hints of open Supabase or Firebase data and more. Free, no sign-up.</span>
-          <span lang="pt">Verificação rápida e passiva para apps web feitas com IA: chaves no frontend, cabeçalhos de segurança, indícios de dados Supabase ou Firebase abertos e mais. Gratuita, sem registo.</span>
-        </p>
+          <p class="hero__eyebrow"><span lang="de">Schnellcheck für KI-gebaute Apps</span><span lang="en">Quick check for AI-built apps</span><span lang="pt">Verificação rápida para apps feitas com IA</span></p>
+          <h1>EDEL.TRAUD.AI</h1>
+          <p class="claim"><span lang="de">Trau, schau, wem.</span><span lang="en">Look before you trust.</span><span lang="pt">Veja em quem confia.</span></p>
 
-          <ul class="chips-inline">
+          <form id="scan-form" class="scan panel" novalidate>
+            <label for="url" class="visually-hidden"><span lang="de">Adresse der App</span><span lang="en">Address of the app</span><span lang="pt">Endereço da app</span></label>
+            <div class="scan__row">
+              <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="example.com" aria-describedby="consent" required>
+              <button id="go" class="btn" type="submit"><span lang="de">Prüfen</span><span lang="en">Check</span><span lang="pt">Verificar</span></button>
+            </div>
+            <p id="consent" class="consent">
+              <span lang="de">Nur für eigene Apps oder mit Erlaubnis.</span>
+              <span lang="en">Only for your own apps or with permission.</span>
+              <span lang="pt">Só para apps próprias ou com permissão.</span>
+            </p>
+            <details class="targets">
+              <summary><span lang="de">Regeln, Testziele, Quellcode</span><span lang="en">Rules, test targets, source code</span><span lang="pt">Regras, alvos de teste, código-fonte</span></summary>
+              <p class="targets__note">
+                <span lang="de">Gelesen wird nur, was öffentlich ausgeliefert wird. Es wird nichts angegriffen. Bei fremden Zielen läuft nur die passive Ampel.</span>
+                <span lang="en">Only publicly delivered content is read. Nothing is attacked. Third-party targets only get the passive light.</span>
+                <span lang="pt">Só é lido o que é entregue publicamente. Nada é atacado. Em alvos de terceiros corre apenas o semáforo passivo.</span>
+              </p>
+              <ul class="targets__list">
+                <li><button type="button" class="targets__pick" data-target="target.m-ko.de"><code>target.m-ko.de</code> <small><span lang="de">eigene Test-App mit vielen Funden</span><span lang="en">own test app with many findings</span><span lang="pt">app de teste própria com muitos achados</span></small></button></li>
+                <li><button type="button" class="targets__pick" data-target="next.target.m-ko.de"><code>next.target.m-ko.de</code> <small><span lang="de">eigene Test-App, Next.js-Stil</span><span lang="en">own test app, Next.js style</span><span lang="pt">app de teste própria, estilo Next.js</span></small></button></li>
+                <li><button type="button" class="targets__pick" data-target="clean.target.m-ko.de"><code>clean.target.m-ko.de</code> <small><span lang="de">eigene Test-App ohne Funde</span><span lang="en">own test app without findings</span><span lang="pt">app de teste própria sem achados</span></small></button></li>
+                <li><button type="button" class="targets__pick" data-target="testphp.vulnweb.com"><code>testphp.vulnweb.com</code> <small><span lang="de">Acunetix, absichtlich verwundbar</span><span lang="en">Acunetix, intentionally vulnerable</span><span lang="pt">Acunetix, intencionalmente vulnerável</span></small></button></li>
+                <li><button type="button" class="targets__pick" data-target="demo.testfire.net"><code>demo.testfire.net</code> <small><span lang="de">Altoro Mutual, Demo-Bank von IBM/HCL</span><span lang="en">Altoro Mutual, demo bank by IBM/HCL</span><span lang="pt">Altoro Mutual, banco de demonstração da IBM/HCL</span></small></button></li>
+                <li><button type="button" class="targets__pick" data-target="demo.owasp-juice.shop"><code>demo.owasp-juice.shop</code> <small><span lang="de">OWASP Juice Shop, offizielle Demo</span><span lang="en">OWASP Juice Shop, official demo</span><span lang="pt">OWASP Juice Shop, demo oficial</span></small></button></li>
+              </ul>
+            </details>
+          </form>
+
+          <div id="status" class="status" role="status" aria-live="polite" hidden>
+            <p id="status-text"></p>
+            <progress id="status-bar" max="100" value="0" hidden></progress>
+          </div>
+          <div id="error" class="notice" role="alert" hidden></div>
+
+          <ul class="chips-inline" aria-label="Lovable, Bolt, Cursor, v0, Replit, Supabase, Firebase">
             <li>Lovable</li><li>Bolt</li><li>Cursor</li><li>v0</li><li>Replit</li><li>Supabase</li><li>Firebase</li>
           </ul>
         </div>
-        <div class="console panel">
-          <div class="console__bar" aria-hidden="true"><i></i><i></i><i></i><span class="panel__label">scan://ampel</span></div>
-        <form id="scan-form" class="scan" novalidate>
-          <label for="url" class="scan__label"><span lang="de">Adresse der App</span><span lang="en">Address of the app</span><span lang="pt">Endereço da app</span></label>
-          <div class="scan__row">
-            <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="example.com" aria-describedby="consent" required>
-            <button id="go" class="btn" type="submit"><span lang="de">Prüfen</span><span lang="en">Check</span><span lang="pt">Verificar</span></button>
-          </div>
-          <details class="targets">
-            <summary><span lang="de">Legitime Testziele</span><span lang="en">Legitimate test targets</span><span lang="pt">Alvos de teste legítimos</span></summary>
-            <p class="targets__note"><span lang="de">Zum Testen freigegeben. Bei fremden Zielen läuft nur die passive Ampel.</span><span lang="en">Approved for testing. Third-party targets only get the passive light.</span><span lang="pt">Liberados para testes. Em alvos de terceiros corre apenas o semáforo passivo.</span></p>
-            <ul class="targets__list">
-              <li><button type="button" class="targets__pick" data-target="target.m-ko.de"><code>target.m-ko.de</code> <small><span lang="de">eigene Test-App mit vielen Funden</span><span lang="en">own test app with many findings</span><span lang="pt">app de teste própria com muitos achados</span></small></button></li>
-              <li><button type="button" class="targets__pick" data-target="next.target.m-ko.de"><code>next.target.m-ko.de</code> <small><span lang="de">eigene Test-App, Next.js-Stil</span><span lang="en">own test app, Next.js style</span><span lang="pt">app de teste própria, estilo Next.js</span></small></button></li>
-              <li><button type="button" class="targets__pick" data-target="clean.target.m-ko.de"><code>clean.target.m-ko.de</code> <small><span lang="de">eigene Test-App ohne Funde</span><span lang="en">own test app without findings</span><span lang="pt">app de teste própria sem achados</span></small></button></li>
-              <li><button type="button" class="targets__pick" data-target="testphp.vulnweb.com"><code>testphp.vulnweb.com</code> <small><span lang="de">Acunetix, absichtlich verwundbar</span><span lang="en">Acunetix, intentionally vulnerable</span><span lang="pt">Acunetix, intencionalmente vulnerável</span></small></button></li>
-              <li><button type="button" class="targets__pick" data-target="demo.testfire.net"><code>demo.testfire.net</code> <small><span lang="de">Altoro Mutual, Demo-Bank von IBM/HCL</span><span lang="en">Altoro Mutual, demo bank by IBM/HCL</span><span lang="pt">Altoro Mutual, banco de demonstração da IBM/HCL</span></small></button></li>
-              <li><button type="button" class="targets__pick" data-target="demo.owasp-juice.shop"><code>demo.owasp-juice.shop</code> <small><span lang="de">OWASP Juice Shop, offizielle Demo</span><span lang="en">OWASP Juice Shop, official demo</span><span lang="pt">OWASP Juice Shop, demo oficial</span></small></button></li>
-            </ul>
-          </details>
-          <p id="consent" class="consent">
-            <span lang="de">Nur für eigene Apps oder mit Erlaubnis der Betreiber. Gelesen wird nur, was öffentlich ausgeliefert wird; es wird nichts angegriffen.</span>
-            <span lang="en">Only for your own apps or with the operator's permission. Only publicly delivered content is read; nothing is attacked.</span>
-            <span lang="pt">Apenas para apps próprias ou com a permissão de quem as opera. Só é lido o que é entregue publicamente; nada é atacado.</span>
-          </p>
-        </form>
-        <p class="oss"><a href="/code"><span lang="de">Code statt Adresse prüfen: Ordner oder ZIP, nur im Browser</span><span lang="en">Check code instead of an address: folder or ZIP, in the browser only</span><span lang="pt">Verificar código em vez de endereço: pasta ou ZIP, só no browser</span></a></p>
-        <p class="oss">
-          <span lang="de">Der Prüfkern ist quelloffen (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">Quellcode auf GitHub</a>.</span>
-          <span lang="en">The checking core is open source (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">source code on GitHub</a>.</span>
-          <span lang="pt">O núcleo de verificação é de código aberto (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">código-fonte no GitHub</a>.</span>
-        </p>
 
-        <dl class="name">
-          <div><dt>EDEL</dt><dd><span lang="de">Edle Methoden: passiv, nicht eindringend, bescheiden, sauber.</span><span lang="en">Noble methods: passive, non-intrusive, humble, clean.</span><span lang="pt">Métodos nobres: passivos, não intrusivos, humildes, limpos.</span></dd></div>
-          <div><dt>TRAUD</dt><dd><span lang="de">Vertrauen und Anti-Fraud: quelloffener Kern, nachprüfbar.</span><span lang="en">Trust and anti-fraud: open-source core, verifiable.</span><span lang="pt">Confiança e antifraude: núcleo de código aberto, verificável.</span></dd></div>
-          <div><dt>AI</dt><dd><span lang="de">Mit KI gebaut, für KI, um KI abzusichern.</span><span lang="en">Made with AI, for AI, to secure AI.</span><span lang="pt">Feito com IA, para IA, para proteger a IA.</span></dd></div>
-        </dl>
-        <p class="name__story"><span lang="de">Edeltraud ist ein alter Name: <em>adal</em> und <em>trud</em>, „edle Stärke“. Die erfundene Edeltraud war 41 Jahre Bauabnehmerin und unterschrieb nur, was selbst gesehen war. Im Ruhestand schaut Edeltraud bei KI-gebauten Apps nach: gründlich, freundlich und ehrlich darüber, was nicht gesehen wurde. Trau, schau, wem.</span><span lang="en">Edeltraud is an old German name: <em>adal</em> and <em>trud</em>, “noble strength”. The fictional Edeltraud spent 41 years as a building inspector and signed only what she had seen herself. Since retiring she looks at AI-built apps the same way: thorough, friendly, and honest about what she has not seen. Look before you trust.</span><span lang="pt">Edeltraud é um nome alemão antigo: <em>adal</em> e <em>trud</em>, “força nobre”. A Edeltraud fictícia foi 41 anos fiscal de obras e só assinava o que tinha visto com os próprios olhos. Desde a reforma olha para apps feitas com IA da mesma maneira: com rigor, simpatia e honestidade sobre o que não viu. Veja em quem confia.</span></p>
-
-        <div id="status" class="status" role="status" aria-live="polite" hidden>
-          <p id="status-text"></p>
-          <progress id="status-bar" max="100" value="0" hidden></progress>
-        </div>
-        <div id="error" class="notice" role="alert" hidden></div>
+        <div class="signal" aria-hidden="true">
+          <div class="light light--cycle"><span class="light__lamp"></span><span class="light__lamp"></span><span class="light__lamp"></span></div>
+          <p class="signal__caption"><span lang="de">Ampel</span><span lang="en">Light</span><span lang="pt">Semáforo</span></p>
         </div>
       </div>
     </section>
 
     <section id="result" class="result" aria-live="polite" aria-label="Ergebnis" hidden>
       <div class="wrap" id="result-body"></div>
+    </section>
+
+    <section class="about wrap">
+      <details>
+        <summary><span lang="de">Warum Edeltraud?</span><span lang="en">Why Edeltraud?</span><span lang="pt">Porquê a Edeltraud?</span></summary>
+        <dl class="name">
+          <div><dt>EDEL</dt><dd><span lang="de">Edle Methoden: passiv, nicht eindringend, bescheiden, sauber.</span><span lang="en">Noble methods: passive, non-intrusive, humble, clean.</span><span lang="pt">Métodos nobres: passivos, não intrusivos, humildes, limpos.</span></dd></div>
+          <div><dt>TRAUD</dt><dd><span lang="de">Vertrauen und Anti-Fraud: quelloffener Kern, nachprüfbar.</span><span lang="en">Trust and anti-fraud: open-source core, verifiable.</span><span lang="pt">Confiança e antifraude: núcleo de código aberto, verificável.</span></dd></div>
+          <div><dt>AI</dt><dd><span lang="de">Mit KI gebaut, für KI, um KI abzusichern.</span><span lang="en">Made with AI, for AI, to secure AI.</span><span lang="pt">Feito com IA, para IA, para proteger a IA.</span></dd></div>
+        </dl>
+        <p class="name__story"><span lang="de">Edeltraud ist ein alter Name: <em>adal</em> und <em>trud</em>, „edle Stärke“. Die erfundene Edeltraud war 41 Jahre Bauabnehmerin und unterschrieb nur, was selbst gesehen war. Im Ruhestand schaut Edeltraud bei KI-gebauten Apps nach: gründlich, freundlich und ehrlich darüber, was nicht gesehen wurde. Trau, schau, wem.</span><span lang="en">Edeltraud is an old German name: <em>adal</em> and <em>trud</em>, “noble strength”. The fictional Edeltraud spent 41 years as a building inspector and signed only what she had seen herself. Since retiring she looks at AI-built apps the same way: thorough, friendly, and honest about what she has not seen. Look before you trust.</span><span lang="pt">Edeltraud é um nome alemão antigo: <em>adal</em> e <em>trud</em>, “força nobre”. A Edeltraud fictícia foi 41 anos fiscal de obras e só assinava o que tinha visto com os próprios olhos. Desde a reforma olha para apps feitas com IA da mesma maneira: com rigor, simpatia e honestidade sobre o que não viu. Veja em quem confia.</span></p>
+        <p class="targets__note">
+                <span lang="de">Der Prüfkern ist quelloffen (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">Quellcode auf GitHub</a>.</span>
+                <span lang="en">The checking core is open source (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">source code on GitHub</a>.</span>
+                <span lang="pt">O núcleo de verificação é de código aberto (AGPL-3.0): <a href="https://github.com/muka-dev/edeltraud" rel="noopener">código-fonte no GitHub</a>.</span>
+              </p>
+      </details>
     </section>
 
     <noscript>
@@ -138,6 +144,7 @@
         <a href="https://m-ko.de/">m-ko.de</a>
       </p>
       <ul>
+        <li><a href="/code"><span lang="de">Code prüfen</span><span lang="en">Check code</span><span lang="pt">Verificar código</span></a></li>
         <li><a href="https://github.com/muka-dev/edeltraud" rel="noopener"><span lang="de">Quellcode</span><span lang="en">Source code</span><span lang="pt">Código-fonte</span></a></li>
         <li><a href="/v1/account"><span lang="de">Kundenbereich</span><span lang="en">Customer area</span><span lang="pt">Área de cliente</span></a></li>
         <li><a href="https://m-ko.de/check/#check-sizes"><span lang="de">Preise</span><span lang="en">Pricing</span><span lang="pt">Preços</span></a></li>
